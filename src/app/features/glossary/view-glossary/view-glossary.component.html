@@ -1,0 +1,261 @@
+<div class="bg-secondary p-8 mb-8">
+  <xapi-breadcrumb />
+
+  @if(isLoading()) {
+    <xapi-glossary-view-skeleton />
+  } @else if(glossaryTerm()) {
+    <div class="flex justify-end gap-2 -mt-[1.125rem]">
+      <!-- Status Dropdown for Draft -->
+      @if (glossaryTerm()?.glossaryStatus === GlossaryStatus.DRAFT && canChangeStatus()) {
+        <div class="relative">
+          <button [xvuiMenuTriggerFor]="statusMenu"
+                  class="px-2 py-1 !h-[1.75rem] w-[4.8125rem] rounded font-12-weight-600-line-20 flex items-center gap-3"
+                  [style.background-color]="getStatusColor(GlossaryStatus.DRAFT)"
+                  [style.color]="getLabelColor(GlossaryStatus.DRAFT)">
+            {{ getStatusLabel(GlossaryStatus.DRAFT) }}
+            <img src="assets/images/icons/common/arrow-down.svg" class="w-3 h-3" alt="dropdown"/>
+          </button>
+                     <xvui-menu #statusMenu [menuWidth]="'280px'">
+             <button xvuiMenuItem
+                     (click)="$event.stopPropagation();updateTermStatus(GlossaryStatus.REVIEW_REQUESTED)"
+                     class="flex items-center justify-between gap-3 p-2 w-full">
+               <span class="font-12-weight-500-line-16 text-gray-vb">Move forward</span>
+               <span class="text-gray-vb font-bold">→</span>
+               <span class="px-2 py-0.5 rounded font-11-weight-700-line-20"
+                     [style.background-color]="getStatusColor(GlossaryStatus.REVIEW_REQUESTED)"
+                     [style.color]="getLabelColor(GlossaryStatus.REVIEW_REQUESTED)">Review requested</span>
+             </button>
+           </xvui-menu>
+        </div>
+      }
+      
+      <!-- Status Dropdown for Review Requested -->
+      @if (glossaryTerm()?.glossaryStatus === GlossaryStatus.REVIEW_REQUESTED && canChangeStatus()) {
+        <div class="relative">
+          <button [xvuiMenuTriggerFor]="statusMenu"
+                  class="px-2 py-1 !h-[1.75rem] rounded font-12-weight-600-line-20 flex items-center gap-3"
+                  [style.background-color]="getStatusColor(GlossaryStatus.REVIEW_REQUESTED)"
+                  [style.color]="getLabelColor(GlossaryStatus.REVIEW_REQUESTED)">
+            Review requested
+            <img src="assets/images/icons/common/arrow-down.svg" class="w-3 h-3" alt="dropdown"/>
+          </button>
+            <xvui-menu #statusMenu [menuWidth]="'280px'">
+             @if (isAdmin()) {
+               <button xvuiMenuItem
+                       (click)="$event.stopPropagation();updateTermStatus(GlossaryStatus.APPROVED)"
+                       class="flex items-center justify-between gap-3 p-2 w-full">
+                 <span class="font-12-weight-500-line-16 text-gray-vb">Move forward</span>
+                 <span class="text-gray-vb font-bold">→</span>
+                 <span class="px-2 py-0.5 rounded font-11-weight-700-line-20"
+                       [style.background-color]="getStatusColor(GlossaryStatus.APPROVED)"
+                       [style.color]="getLabelColor(GlossaryStatus.APPROVED)">Approved</span>
+               </button>
+             }
+             <button xvuiMenuItem
+                     (click)="$event.stopPropagation();updateTermStatus(GlossaryStatus.DRAFT)"
+                     class="flex items-center justify-between gap-3 p-2 w-full">
+               <span class="font-12-weight-500-line-16 text-gray-vb">Move backward</span>
+               <span class="text-gray-vb font-bold">←</span>
+               <span class="px-2 py-0.5 rounded font-11-weight-700-line-20"
+                     [style.background-color]="getStatusColor(GlossaryStatus.DRAFT)"
+                     [style.color]="getLabelColor(GlossaryStatus.DRAFT)">Draft</span>
+             </button>
+           </xvui-menu>
+        </div>
+      }
+      
+      @if (glossaryTerm()?.glossaryStatus === GlossaryStatus.DEPRECATED || glossaryTerm()?.glossaryStatus === GlossaryStatus.APPROVED) {
+        <span class="px-2 py-1 !h-[1.75rem] rounded font-12-weight-600-line-20"
+              [style.background-color]="getStatusColor(glossaryTerm()?.glossaryStatus!)"
+              [style.color]="getLabelColor(glossaryTerm()?.glossaryStatus!)">
+          {{ getStatusLabel(glossaryTerm()?.glossaryStatus!) }}
+        </span>
+      }
+
+      @if (enableAction) {
+        <xapi-glossary-action-dropdown
+          [glossaryTerm]="glossaryTerm()!"
+          (actionSelected)="onActionSelected($event)"
+          [isMenuFromViewGlossary]="true"
+        ></xapi-glossary-action-dropdown>
+      }
+    </div>
+
+    <div class="flex -mt-2 mb-4 items-center gap-2 w-full">
+      <h2 class="font-16-weight-700-line-24 text-title">
+        {{ glossaryTerm()?.termName }}
+      </h2>
+    </div>
+
+    <div class="flex justify-between items-center font-10-weight-500-line-16 mb-4">
+      <div class="flex items-center gap-1 text-gray-n">
+        Created by
+        <img
+          [src]="glossaryTerm()?.createdBy?.avatar || defaultAvatar"
+          alt="created by"
+          class="w-4 h-4 rounded-full"
+        />
+        <span class="font-10-weight-600-line-20 text-title">{{
+          glossaryTerm()?.createdBy?.name
+        }}</span>
+        @if (glossaryTerm()?.createdOn) {
+          on
+          <span class="font-10-weight-600-line-20 text-title">{{
+            glossaryTerm()?.createdOn | date : "dd MMMM, yyyy"
+          }}</span>
+        }
+      </div>
+      <div class="flex items-center gap-1 text-gray-n">
+        Updated by
+        <img
+          [src]="glossaryTerm()?.modifiedBy?.avatar || defaultAvatar"
+          alt="updated by"
+          class="w-4 h-4 rounded-full"
+        />
+        <span class="font-10-weight-600-line-20 text-title">{{
+          glossaryTerm()?.modifiedBy?.name
+        }}</span>
+        @if (glossaryTerm()?.modifiedOn) {
+          on
+          <span class="font-10-weight-600-line-20 text-title">{{
+            glossaryTerm()?.modifiedOn | date : "dd MMMM, yyyy"
+          }}</span>
+        }
+      </div>
+    </div>
+
+    @if (glossaryTerm()?.definition) {
+      <div class="mb-6">
+        <h3 class="font-12-weight-700-line-20 text-title mb-1">Definition</h3>
+        <div class="text-title font-12-weight-500-line-20">
+          <div class="transition-all duration-300" xapiShowMore [maxLines]="1">
+           {{ glossaryTerm()?.definition }}
+          </div>
+        </div>
+      </div>
+      
+      @if (hasFirstRowData() || (glossaryTerm()?.domainTags && glossaryTerm()?.domainTags!.length > 0)) {
+        <div class="-mx-8 border-b border-dashed border-bright mb-6"></div>
+      }
+    }
+
+    @if (hasFirstRowData()) {
+      <div class="grid grid-cols-3 gap-4 mb-[1.625rem]">
+        @if (glossaryTerm()?.synonyms && glossaryTerm()?.synonyms!.length > 0) {
+          <div class="bg-brightest rounded-[.25rem] p-4 min-h-[5.25rem]">
+            <h3 class="font-12-weight-700-line-20 text-title mb-2">Synonyms / Acronyms :</h3>
+            <div class="flex flex-wrap gap-2">
+              @for (synonym of glossaryTerm()?.synonyms; track synonym) {
+                <span class="px-2 py-0.5 h-5 tag-bg text-attention rounded font-10-weight-600-line-16">{{ synonym }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (glossaryTerm()?.abbreviation) {
+          <div class="bg-brightest rounded-[.25rem] p-4 min-h-[5.25rem]">
+            <h3 class="font-12-weight-700-line-20 text-title mb-2">Abbreviation :</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-2 py-0.5 h-5 tag-bg text-attention rounded font-10-weight-600-line-16">{{ glossaryTerm()?.abbreviation }}</span>
+            </div>
+          </div>
+        }
+
+        @if (glossaryTerm()?.relatedTerms && glossaryTerm()?.relatedTerms!.length > 0) {
+          <div class="bg-brightest rounded-[.25rem] p-4 min-h-[5.25rem]">
+            <h3 class="font-12-weight-700-line-20 text-title mb-2">Related terms :</h3>
+            <div class="flex flex-wrap gap-2">
+              @for (term of glossaryTerm()?.relatedTerms; track term.id) {
+                <span class="px-2 py-0.5 h-5 tag-bg text-attention rounded font-10-weight-600-line-16">{{ term.termName }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="-mx-8 border-b border-dashed border-bright mb-[1.625rem]"></div>
+    }
+
+    @if (glossaryTerm()?.domainTags && glossaryTerm()?.domainTags!.length > 0) {
+      <div class="grid grid-cols-3 gap-4 mb-[1.625rem]">
+      @if (glossaryTerm()?.domainTags && glossaryTerm()?.domainTags!.length > 0) {
+        <div class="bg-brightest rounded-[.25rem] min-h-[8.8125rem] p-4">
+          <h3 class="font-12-weight-700-line-20 text-title mb-2">Tags :</h3>
+          <div class="flex flex-wrap gap-2">
+            @for (domain of glossaryTerm()?.domainTags; track domain) {
+              <span class="px-2 py-0.5 h-5 tag-bg text-attention rounded font-10-weight-600-line-16">{{ domain }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- linked Lineage info -->
+      </div>
+
+    <div class="-mx-8 border-b border-dashed border-bright mb-[1.625rem]"></div>
+    }
+
+  @if (linkedPolicyDetails().length > 0) {    
+    <h3 class="font-12-weight-700-line-20 text-title mb-4">Linked policies</h3>  
+
+    @if (isLoadingLinkedPolicies()) {
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse opacity-15">
+        <div class="h-10 bg-gray-d rounded w-full"></div>
+        <div class="h-10 bg-gray-d rounded w-full"></div>
+        <div class="h-10 bg-gray-d rounded w-full"></div>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        @for (policy of linkedPolicyDetails(); track policy.targetId) {
+            <div class="flex items-center min-w-0 bg-brightest rounded h-10">
+              <div class="flex bg-primary h-10 pl-1 policy-border"></div>
+              <div class="flex items-center justify-between w-full gap-2 p-1.5">
+              <div class="font-12-weight-600-line-20 text-title truncate min-w-0 flex-1">
+                {{ policy.policyTitle }}
+              </div>
+              
+              <div class="flex items-center flex-shrink-0">
+                <span class="px-2 py-0.5 mr-2 bg-primary text-brightest rounded-xsm font-11-weight-700-line-16">
+                  v{{ policy.policyVersion }}
+                </span>
+                <span class="px-1 py-0.5 text-brightest rounded-xsm font-11-weight-700-line-16 bg-gray-b flex-shrink-0">
+                  {{ getPolicyTypeLabel(policy.policyType) }}
+                </span>
+                @if (enableAction) {
+                <button 
+                  type="button" 
+                  (click)="removePolicy(policy)"
+                  class="flex-shrink-0"
+                >
+                  <img src="assets/images/products/common/close-red.svg" alt="remove"/>
+                </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  } @else {
+    <xapi-empty-response 
+      [isEmptyData]="true"
+      [height]="'400px'"
+    />
+  }
+</div>
+
+<ngx-smart-modal 
+  identifier="glossaryFormModal" 
+  #glossaryFormModal 
+  customClass="nsm-centered"
+  [dismissable]="false"
+>
+  <xapi-glossary-form 
+    [term]="modalTerm()" 
+    [mode]="modalMode()" 
+    [formTrigger]="formTrigger()"
+    (termSaved)="onTermSaved($event)"
+  ></xapi-glossary-form>
+</ngx-smart-modal> 

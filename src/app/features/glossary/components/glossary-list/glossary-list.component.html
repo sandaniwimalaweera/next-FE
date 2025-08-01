@@ -1,0 +1,64 @@
+@if (isLoading()) {
+    @if (displayType() === DisplayTypeEnum.Grid) {
+      <xapi-card-shimmer 
+        [itemCount]="8" 
+        [columns]="4">
+      </xapi-card-shimmer>
+    } @else {
+      <xapi-table-shimmer 
+        [rowCount]="8">
+      </xapi-table-shimmer>
+    }
+} @else {
+  <div class="mt-6">
+    <div class="flex items-center mb-2">
+      <h2 class="font-14-weight-700-line-24 text-title">
+        All glossaries
+        <span class="font-12-weight-500-line-24 text-subTitle">
+          ({{ totalRecordsCount }})
+        </span>
+      </h2>
+    </div>
+
+    @if (totalRecords() > 0) { 
+      @if (displayType() === DisplayTypeEnum.Grid) {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          @for (term of terms(); track term.id) {
+            <xapi-glossary-card
+              [term]="term"
+              [enableActionMenu]="enableActionMenu()"
+              (cardClick)="onTermClick($event)"
+              (actionSelected)="onActionSelected($event)"
+            />
+          }
+        </div>
+      } 
+      @if (displayType() === DisplayTypeEnum.Table) {
+        <xapi-glossary-table
+          [terms]="terms()"
+          [enableActionMenu]="enableActionMenu()"
+          (termClick)="onTermClick($event)"
+          (actionSelected)="onActionSelected($event)"
+        />
+      } 
+    } @else {
+      <xapi-empty-response
+        [isEmptyData]="true"
+        [classType]="EMPTY_RESPONSE_TYPE.GLOSSARY"
+        [imageClass]="'h-[6.25rem] w-[8.75rem]'"
+        [searchTxtLength]="searchOrFilterApplied() ? 1 : 0"
+      />
+    }
+  </div>
+
+  <div class="my-8">
+    @if (totalRecords() > recordsPerPage()) {
+      <xapi-pagination
+        [currentPage]="currentPage()"
+        [totalRecords]="totalRecords()"
+        [recordsPerPage]="recordsPerPage()"
+        (pageChange)="onPageChange($event)"
+      />
+    }
+  </div>
+}

@@ -1,0 +1,43 @@
+<xapi-data-model-topbar
+  [listOfProject]="listOfProject()"
+></xapi-data-model-topbar>
+
+@if (activeDataModelType() === DataModel.DESIGN) {
+  <div class="flex">
+    <xapi-sidebar-data-editor
+      [projectId]="projectId()"
+      [catalogId]="catalogId()"
+      [collectionId]="collectionId()"
+      [dataModelVersionId]="versionId()"
+      [dataModelId]="dataModelId()"
+      [selectedItem]="'overview'"
+    ></xapi-sidebar-data-editor>
+    
+    <div class="w-full">
+      <xapi-data-model-version-view 
+        [projectId]="projectId()"
+        [catalogId]="catalogId()" 
+        [collectionId]="collectionId()"
+        [dataModelId]="dataModelId()"
+        [versionId]="versionId()"
+        [organizationName]="organizationName()"
+        [listOfProject]="listOfProject()"
+        (getDataVersionDetails)="onActiveStatusChange($event)"
+        (getDataModelDetails)="onDataModelDetails($event)"></xapi-data-model-version-view>
+      <!-- <xapi-data-set-list
+        [projectId]="projectId()"
+        [catalogueId]="catalogId()"
+        [collectionId]="collectionId()"
+        [dataModelId]="dataModelId()"
+        [hasPermissionToAction]="hasPermissionToAction"
+      /> -->
+    </div>
+    <!-- <xapi-right-sidebar></xapi-right-sidebar> -->
+  </div>
+}
+
+@if (activeDataModelType() === DataModel.LINEAGE) {
+  <div>
+    <h1>Lineage</h1>
+  </div>
+}

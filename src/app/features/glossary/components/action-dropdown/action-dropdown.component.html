@@ -1,0 +1,99 @@
+<button
+  [xvuiMenuTriggerFor]="glossary_menu"
+  [ngClass]="{'opacity-0 group-hover:opacity-100 transition-opacity': isMenuVisibleWithHover()}"
+>
+  <img [src]="isMenuFromViewGlossary() ?
+  'assets/images/icons/common/menu-gray-32.svg' :
+  'assets/images/products/policy/menu-primary.svg'" alt="menu" />
+  <xvui-menu #glossary_menu class="menu-items" [menuWidth]="'185px'">
+    <div class="flex flex-col">
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.DRAFT ||
+      glossaryTerm().glossaryStatus === GlossaryStatus.REVIEW_REQUESTED)
+      {
+        <button class="action-glossary-option" (click)="onPolicyLinked()">
+          <img src="assets/images/icons/actions/Padlock-gray.svg" alt="Add Policy" />
+          <span>Add policy</span>
+        </button>
+      }
+
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.DRAFT) {
+        <button class="action-glossary-option" (click)="onEdit()">
+          <img src="assets/images/icons/common/Edit.svg" alt="Edit" />
+          <span>Edit</span>
+        </button>
+      }
+
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.APPROVED ||
+      glossaryTerm().glossaryStatus === GlossaryStatus.DEPRECATED ||
+      glossaryTerm().glossaryStatus === GlossaryStatus.DRAFT) {
+      <button class="action-glossary-option" (click)="onClone()">
+        <img src="assets/images/products/common/clone.svg" alt="Clone" />
+        <span>Clone</span>
+      </button>
+      }
+
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.DRAFT) {
+        <div class="border-t border-dull my-1"></div>
+
+        <button class="action-glossary-option" (click)="onDelete()">
+          <img src="assets/images/products/common/delete.svg" alt="Delete" />
+          <span>Delete</span>
+        </button>
+      }
+
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.APPROVED) {
+        <div class="border-t border-dull my-1"></div>
+
+        <button class="action-glossary-option" (click)="onDeprecate()">
+          <img src="assets/images/icons/actions/suspend.svg" alt="Deprecate" />
+          <span>Deprecate</span>
+        </button>
+      }
+
+      @if(glossaryTerm().glossaryStatus === GlossaryStatus.DEPRECATED) {
+        <button class="action-glossary-option" (click)="onReinstate()">
+          <img src="assets/images/icons/actions/unsuspend.svg" alt="Reinstate" />
+          <span>Reinstate</span>
+        </button>
+
+        <div class="border-t border-dull my-1"></div>
+
+        <button class="action-glossary-option" (click)="onDelete()">
+          <img src="assets/images/products/common/delete.svg" alt="Delete" />
+          <span>Delete</span>
+        </button>
+      }
+    </div>
+  </xvui-menu>
+</button>
+
+<ngx-smart-modal [identifier]="modalId" #glossaryConfirmationModal customClass="nsm-centered"
+[dismissable]="false">
+  <xapi-confirmation-popup
+    [popupTitle]="confirmationTitle()"
+    [popupMessage]="confirmationMessage()"
+    [requiredName]="confirmationRequiredName()"
+    [inputPlaceholder]="'Enter the exact organization name*'"
+    [inputLabel]="'Enter the name of the organization'"
+    [confirmButtonText]="confirmationButtonText()"
+    [cancelButtonText]="'No, cancel'"
+    [action]="getConfirmationAction()"
+    [isButtonReversed]="getIsButtonReversed()"
+    [confirmButtonClass]="getButtonClass()"
+    (confirm)="onConfirmAction()"
+    (close)="onCloseConfirmation()"
+  />
+</ngx-smart-modal>
+
+<ngx-smart-modal [identifier]="policyLinkModalId" #policyLinkModal customClass="nsm-centered" [dismissable]="false">
+  @if (showPolicyLinkComponent()) {
+    <xapi-policy-link
+      [title]="'Link a policy to this glossary term'"
+      [sourceType]="AssetType.GLOSSARY_TERM"
+      [sourceId]="glossaryTerm().id"
+      [targetType]="AssetType.POLICY"
+      (linkPolicy)="onPolicyLinkSuccess($event)"
+      (close)="onClosePolicyLink()"
+    />
+  }
+</ngx-smart-modal>

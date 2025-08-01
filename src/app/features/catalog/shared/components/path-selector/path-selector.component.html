@@ -1,0 +1,88 @@
+<div class="bg-white rounded-lg shadow-lg max-w-sm mx-auto w-[344px] ">
+   @if(breadcrumbList().length === 0){
+    <div class="font-13-weight-700-line-16 text-gray-vvb p-4">Catalogs</div>
+   }@else{ 
+    <div class="flex items-center p-4">
+      <div class=" border border-gray-200 rounded p-2" (click)="backToPrevious()">
+        <img src="assets\images\icons\arrow\arrow-right.svg" class="transform rotate-180"/>
+      </div>
+
+      <div class="ml-2">
+        @for (item of breadcrumbList(); track item.id) {
+          <div class="font-13-weight-700-line-16 text-gray-vvb">
+            {{item.name}}
+            @if(item.type === 'project catalog' || item.type === 'organization catalog'){
+             catalog
+            }
+          </div>
+        }
+      </div>
+    </div> 
+  }
+
+
+
+<div class="border-t border-bull "></div>
+  <div class="mt-3">
+     <div class=" overflow-y-auto">
+      @if(loaderForGetingData()){
+        <xapi-path-selector-shimmer></xapi-path-selector-shimmer>
+      }@else{
+      @if(currentListOfCatalogData().length > 0){
+      @for (item of currentListOfCatalogData(); track item.id) {
+        <div class="flex items-center  py-2 px-3 cursor-pointer hover:bg-gray-100"
+            (click)="selectedCatalogData(item)">
+          @if(item.type === 'organization catalog'){
+            <img [xapiHoverOverlay]="hoverSchemaContent"  src="\assets\images\icons\catalog\organization-catalog.png" alt="icon" class="w-6 h-6">
+          }@else{
+            <img [xapiHoverOverlay]="hoverCatalogContent" src="\assets\images\icons\catalog\project-catalog.png" alt="icon" class="w-6 h-6">
+          }
+          <div class="text-gray-b font-13-weight-500-line-16 ml-2">{{item.name}}</div>
+        </div>
+      }
+    }@else{
+      <div class="flex items-center py-2 px-3 cursor-pointer hover:bg-gray-100">
+        <div class="text-gray-b font-13-weight-500-line-16 ml-2">No data found</div>
+      </div>
+    }
+    
+      @if(isLoadAllProject()){
+        <xapi-path-selector-shimmer></xapi-path-selector-shimmer>
+      }
+    }
+
+     </div>
+  </div>
+
+  
+  <div class="border-t border-gray-200 mt-4"></div>
+
+  
+  <div class="flex justify-end space-x-4 p-4">
+    <button xvuiButton variant="outline" size="sm" class="w-auto" (click)="cancel()">Cancel</button>
+    <button xvuiButton size="sm" class="w-auto" 
+            [disabled]="!currentItem() || isCatalogLoading()"
+            (click)="createHere()">Create here</button>
+  </div>
+</div>
+
+
+
+
+<ng-template #hoverSchemaContent>
+  <div class="my-custom-tooltip">
+    <p>Organization API Catalog : {{ organizationName() }}</p>
+    <div class="tooltip-arrow"></div>
+  </div>
+</ng-template>
+
+
+<ng-template #hoverCatalogContent>
+  <div class="my-custom-tooltip">
+    <p>project catalog </p>
+    <div class="tooltip-arrow"></div>
+  </div>
+</ng-template>
+
+
+

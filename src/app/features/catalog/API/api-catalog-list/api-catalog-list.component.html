@@ -1,0 +1,32 @@
+<section id="catalog-container" class="flex w-full max-w-full">
+
+    <!-- view=true -->
+
+    <!-- catalogStatus = FREEZE -->
+
+    <!-- create api collection, sub collection based on the breadcrumpath -->
+
+    <!-- API limit maxmium reached -->
+
+    <!-- custom filter view -->
+    <xapi-data-view />
+
+    @if (!isVersionsList()){
+        <div style="margin-top: 112px">
+            <!-- breadcrumb loop -->
+
+            @if (hasCollection()) {
+
+            }
+
+            @if (hasApis()) {
+
+            }
+
+            @if (hasApiModels()) {
+                
+            }
+        </div>
+    }
+    <div class="api-list"></div>
+</section>

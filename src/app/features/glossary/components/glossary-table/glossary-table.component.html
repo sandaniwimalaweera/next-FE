@@ -1,0 +1,85 @@
+<xvui-table class="mt-[-35px]">
+  <xvui-tr class="h-[35px]">
+    <xvui-th class="w-[18%]">
+    </xvui-th>
+    <xvui-th class="w-[30%] table-heading text-right px-4 pb-3 text-gray-n">
+      Definition
+    </xvui-th>
+    <xvui-th class="w-[20%] table-heading justify-center px-4 pb-3 text-gray-n">
+      Tags
+    </xvui-th>
+    <xvui-th class="w-[15%] table-heading justify-center px-4 pb-3 text-gray-n">
+      Status
+    </xvui-th>
+    <xvui-th class="w-[12%] table-heading text-right px-4 pb-3 text-gray-n">
+      Last updated
+    </xvui-th>
+    @if (enableActionMenu()) {
+      <xvui-th class="w-[5%] table-heading text-right px-4 pb-3 text-gray-n">
+        <img src="assets/images/icons/common/more-circle.svg" alt="menu" />
+      </xvui-th>
+    }
+  </xvui-tr>
+
+  @for (term of terms(); track term.id) {
+  <xvui-tr class="bg-brightest cursor-pointer hover:bg-gray-50" (click)="onTermClick(term)">
+    <xvui-td class="w-[18%] font-13-weight-600-line-16 px-4">
+      <div class="flex-shrink-0 flex items-center mr-2">
+        <img src="assets/images/products/glossary/glossary-icon.svg" alt="glossary icon" />
+      </div>
+      <span class="truncate flex-1 min-w-0">{{ term.termName }}</span>
+    </xvui-td>
+    
+    <xvui-td class="w-[30%] font-11-weight-500-line-16 px-4">
+      <div class="line-clamp-1 text-gray-b" [title]="term.definition">
+        {{ term.definition }}
+      </div>
+    </xvui-td>
+    
+    <xvui-td class="w-[20%] justify-center font-11-weight-400-line-16 px-4">
+      @if (term.domainTags && term.domainTags.length > 0) {
+        <div class="flex flex-wrap gap-1">
+          @for (domain of term.domainTags.slice(0, 1); track domain) {
+            <span class="px-1 py-0.5 text-attention rounded-xsm font-12-weight-700-line-16 glossary-tag">
+              {{ domain }}
+            </span>
+          }
+          @if (term.domainTags.length > 1) {
+            <span class="text-gray-b font-10-weight-400-line-16 ml-1">
+              +{{ term.domainTags.length - 1 }}
+            </span>
+          }
+        </div>
+      }
+    </xvui-td>
+    
+    <xvui-td class="w-[15%] justify-center px-4">
+      <span class="px-1 py-0.5 rounded-xsm font-11-weight-700-line-16"
+            [style.background-color]="getStatusColor(term.glossaryStatus)"
+            [style.color]="getLabelColor(term.glossaryStatus)">
+        {{ getStatusLabel(term.glossaryStatus) }}
+      </span>
+    </xvui-td>
+    
+    <xvui-td class="w-[12%] font-10-weight-400-line-16 text-right px-4">
+      <div class="flex gap-1 items-end">
+        @if (term.modifiedOn) {
+          <span>{{ term.modifiedOn | date : "dd MMM, yyyy" }}</span>
+        }
+        @if (term.modifiedBy?.avatar) {
+          <img [src]="term.modifiedBy.avatar" alt="user" class="w-4 h-4 rounded-full" />
+        }
+      </div>
+    </xvui-td>
+
+    @if (enableActionMenu()) {
+      <xvui-td class="w-[5%] text-center px-4" (click)="$event.stopPropagation()">
+        <xapi-glossary-action-dropdown
+          [glossaryTerm]="term"
+          (actionSelected)="onActionSelected($event, term)"
+        ></xapi-glossary-action-dropdown>
+      </xvui-td>
+    }
+  </xvui-tr>
+  }
+</xvui-table>

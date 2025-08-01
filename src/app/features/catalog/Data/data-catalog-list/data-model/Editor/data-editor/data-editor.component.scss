@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+button[xvuiButton] {
+  &[variant='outline'] {
+    background-color: transparent;
+    border: 1px solid #E5E7EB;
+    
+    &:hover {
+      background-color: #F9FAFB;
+    }
+  }
+}
+
+.font-14-weight-600-line-20 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.font-12-weight-500-line-16 {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.font-13-weight-500-line-16 {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.text-gray-vvb {
+  color: #1F2937;
+}
+
+.text-gray-vb {
+  color: #374151;
+}
+
+.text-gray-n {
+  color: #6B7280;
+}
+
+
+.label-data-model{
+    background: rgba(71, 157, 255, 0.12); 
+}
+
+.data-model-icon{
+    border-radius: 4px;
+    background: rgba(71, 157, 255, 0.12);
+    img{
+        filter: brightness(0) saturate(100%) invert(70%) sepia(69%) saturate(5052%) hue-rotate(192deg) brightness(102%) contrast(101%);
+    }
+}
+
+.text-luxury-color {
+  color: #479DFF;
+}
+
+.text-destructive-color {
+  color: #FF5A1F;
+}
+
+.text-success-color {   
+  color: #5CC277;
+}
+
+.status-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 12px; // Space for the dot
+
+  .status-text {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -12px; // Position dot to the left of text
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor; // This will inherit the text color
+    }
+  }
+}

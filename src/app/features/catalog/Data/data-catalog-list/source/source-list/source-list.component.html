@@ -1,0 +1,221 @@
+@if (!showViewSource()) {
+  <div>
+    @if (isLoading()) {
+      <xapi-card-shimmer [itemCount]="8" [columns]="4"></xapi-card-shimmer>
+    } @else {
+      @if (displayType() == 'grid'){
+        <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); max-width: 100%;">
+          <div
+            class="relative cursor-pointer w-full"
+            *ngFor="let data of dataSources()"
+            (click)="openViewSource(data)"
+          >
+            <!-- Left border: shorter, not touching the top -->
+            <div class="absolute left-0 top-2 bottom-0 w-11/12 bg-[#81899B] rounded-bl-xl z-10 rounded-xl"></div>
+    
+            <!-- Card content -->
+            <div class="relative z-20 bg-white border-gray-100 rounded-xl ml-1 mb-1 group">
+              <div class="flex justify-end pt-2 pr-3" (click)="$event.stopPropagation()">
+                <div class="w-6 h-6 rounded-full bg-tertiary p-1.5 mr-2.5">
+                  <img class="source-icon" src="/assets/images/icons/component/Dashboard.svg" alt="icon"/>
+                </div>
+                @if (userOrganizationAssociation() === UserType.OWNER || userOrganizationAssociation() === UserType.ADMIN) {
+                <button
+                  [xvuiMenuTriggerFor]="menuSource"
+                  originX="start"
+                  originY="bottom"
+                  overlayX="start"
+                  overlayY="top"
+                  class="hidden group-hover:inline-block transition-opacity duration-200 w-8">
+                  <div class="w-full flex justify-center rounded items-center border border-dull h-6">
+                    <img src="assets/images/icons/common/horizontal_dots.svg" class="w-3 h-3" alt="more"/>
+                  </div>
+                </button>
+                <xvui-menu #menuSource [menuWidth]="'142px'">
+                  <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center"
+                       (click)="openEditModel(data); $event.stopPropagation()">
+                    <img src="/assets/images/icons/common/Edit.svg" alt="edit"/>
+                    <div class="ml-2">Edit details</div>
+                  </div>
+                  <div class="border-t"></div>
+                  <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center border-t"
+                       (click)="openDeleteSourceModel(data); $event.stopPropagation()">
+                    <img src="/assets/images/icons/common/Trash.svg" alt="edit"/>
+                    <div class="ml-2">Delete</div>
+                  </div>
+                </xvui-menu>
+                }
+              </div>
+    
+              <div class="flex justify-between items-start mt-4 px-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <div class="font-13-weight-600-line-16 text-gray-vvb truncate max-w-44 flex-shrink">
+                      {{ data.name }}
+                    </div>
+                    <div class="draft-status font-11-weight-700-line-16 px-1 py-0.5 rounded flex-shrink-0">Draft</div>
+                  </div>
+               
+                  <div class="font-11-weight-400-line-16 text-gray-vb mt-2 h-8 line-clamp-2 text-ellipsis overflow-hidden">
+                    {{ data.description }}
+                  </div>
+                </div>
+                <div>
+                </div>
+              </div>
+    
+              <div class="mt-6 border-b border-dashed border-dull"></div>
+    
+              <div class="flex justify-between items-center p-3">
+                <div class="font-10-weight-400-line-16 text-gray-n">Updated on {{ data.createdOn | date:'dd MMM, yyyy' }}</div>
+                <div class="flex items-center gap-2">
+                    <span class="p-1 rounded font-11-weight-700-line-16"
+                          style="color: #FFF; background-color: #636C7D;">
+                      {{ data.connectionType | sourceType }}
+                    </span>
+                  <img
+                    [src]="data.profile"
+                    class="w-6 h-6 rounded-full border border-white shadow"
+                    alt="user"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (displayType() === 'table'){
+        <div class="w-full overflow-x-auto">
+          <div class="min-w-[800px]">
+            <!-- Table Header -->
+            <!-- <div class="flex  font-semibold text-xs uppercase text-gray-500 sticky top-0 z-10">
+              <div class="w-1/5 px-6 py-3">Name</div>
+              <div class="w-2/6 px-6 py-3">Description</div>
+              <div class="w-[10%] px-6 py-3 text-center">Status</div>
+              <div class="w-[10%] px-6 py-3 text-center">Type</div>
+              <div class="w-[10%] px-6 py-3">Date</div>
+              <div class="w-[10%] justify-center px-6 py-3">Created </div>
+              <div class="w-[10%] px-6 py-3"></div>
+            </div> -->
+      
+            <!-- Table Rows -->
+             <div class="relative">
+              <div class="absolute top-0 left-0 w-10 h-full bg-[#828A9C] z-[-2] rounded-md"></div>
+      
+              <div *ngFor="let data of dataSources(); let isFirst = first; let isLast= last" 
+              [ngClass]="{
+                'rounded-tl-[4px] rounded-tr-[4px]': isFirst,
+                'rounded-bl-[4px] rounded-br-[4px] border-b-0': isLast
+              }"
+              class="flex bg-brightest border-b border-gray-200 text-sm items-center h-12 ml-2">
+                <div class="w-1/5 px-6 whitespace-nowrap overflow-hidden text-ellipsis flex items-center">
+                  <div class="w-6 h-6 min-w-6 min-h-6 rounded bg-[#828A9C] p-1.5 mr-3 source-table-icon">
+                    <img src="assets\images\icons\component\Dashboard.svg" alt="source-icon" />
+                  </div>
+                  <div class="font-medium text-gray-900 truncate">{{ data.name }}</div>
+                </div>
+                <div class="w-2/6 px-6 whitespace-nowrap overflow-hidden text-ellipsis flex items-center">
+                  <div class="text-gray-500 line-clamp-2">{{ data.description }}</div>
+                </div>
+                <div class="w-[10%] px-6 whitespace-nowrap flex items-center justify-center">
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full" 
+                  [ngClass]="{'bg-green-100 text-green-800': data.dataReferenceStatus === 'APPROVED', 'text-gray-b draft-status': data.dataReferenceStatus === 'DRAFT'}">
+                    {{ data.dataReferenceStatus }}
+                  </span>
+                </div>
+                <div class="w-[10%] px-6 whitespace-nowrap text-gray-500 flex items-center justify-center">
+                  <span class="p-1 rounded font-11-weight-700-line-16 text-white" style="background-color: #636C7D;">
+                      {{ data.connectionType | sourceType }}
+                    </span>
+                </div>
+                <div class="w-[10%] px-6 whitespace-nowrap text-gray-500 flex items-center">
+                  {{ data.createdOn | date:'dd MMM, yyyy' }}
+                </div>
+                <div class="w-[10%] px-6 whitespace-nowrap flex items-center justify-center">
+                    <img
+                    [src]="data.profile"
+                    class="w-6 h-6 rounded-full border border-white shadow"
+                    alt="user"
+                  />
+                </div>
+                <div class="w-1/10 px-6 whitespace-nowrap text-right flex items-center justify-center">
+                  <button
+                    [xvuiMenuTriggerFor]="menuSource"
+                    originX="end"
+                    originY="bottom"
+                    overlayX="end"
+                    overlayY="top"
+                    class="transition-opacity duration-200 w-8 ">
+                    <div class="w-full flex justify-center rounded items-center border border-dull h-6">
+                      <img src="assets/images/icons/common/horizontal_dots.svg" class="w-3 h-3" alt="more"/>
+                    </div>
+                  </button>
+                  <xvui-menu #menuSource [menuWidth]="'142px'">
+                    <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center" (click)="openEditModel(data)">
+                      <img src="/assets/images/icons/common/Edit.svg" alt="edit"/>
+                      <div class="ml-2">Edit details</div>
+                    </div>
+                    <div class="border-t"></div>
+                    <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center border-t" (click)="openDeleteSourceModel(data)">
+                      <img src="assets/images/icons/common/Trash.svg" alt="edit"/>
+                      <div class="ml-2">Delete</div>
+                    </div>
+                  </xvui-menu>
+                </div>
+              </div>
+          </div>
+          </div>
+        </div>
+      }
+
+      @if (totalSources() === 0){
+        <xapi-empty-response [classType]="emptyResponseImage.SOURCE"></xapi-empty-response>
+      }
+
+      @if (totalSources() !== 0){
+      <div class="mt-6">
+        <xapi-pagination
+          (pageChange)="getChangePage($event)"
+          [recordsPerPage]="pageSize()"
+          [totalRecords]="totalSources()">
+        </xapi-pagination>
+      </div>
+    }
+  }
+  </div>
+}
+
+
+@if (showViewSource()) {
+  <button xvuiButton [variant]="'outline'" size="md" class="w-60 flex items-center gap-2" (click)="showViewSource.set(false)">
+    <img src="assets\images\icons\arrow\arrow-up.svg" alt="back" class="w-4 h-4 rotate-[270deg]">
+    Back to List
+  </button>
+  <div class="mt-4">  
+    <xapi-view-source 
+    [catalogId]="catalogId()" 
+    [collectionId]="collectionId()" 
+    [selectedSourceId]="selectedSource()?.id || ''" 
+    [projectId]="projectId()"></xapi-view-source>
+  </div>
+
+}
+
+<ngx-smart-modal
+  customClass="nsm-centered"
+  [dismissable]="false"
+  #deleteSourceModal
+  identifier="deleteSourceModal">
+  <xapi-confirmation-popup
+    popupTitle="Are you sure you want to delete the {{selectedSource()?.name}} source ?"
+    popupMessage="This will permanently delete the source, and this action cannot be undone."
+    confirmButtonText="Yes, proceed"
+    [requiredName]="selectedSource()?.name || ''"
+    [model]="deleteSourceModal"
+    [isLoadConformBtn]="isLoadDeleteSource()"
+    (confirm)="deleteSource($event)"
+    [inputLabel]="'Enter the source name to confirm deletion.'"
+    (close)="onCloseDeleteSourceModal()"
+  ></xapi-confirmation-popup>
+</ngx-smart-modal>

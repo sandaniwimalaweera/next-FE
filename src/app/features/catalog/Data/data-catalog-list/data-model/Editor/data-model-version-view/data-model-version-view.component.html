@@ -1,0 +1,210 @@
+<div class="min-h-screen w-full pl-6 gap-6 bg-tertiary">
+  @if (loading) {
+    <!-- Loading Skeleton -->
+    <div class="flex-1 pt-6 animate-pulse">
+      <!-- Header Section Skeleton -->
+      <div class="flex justify-between items-start mb-5">
+        <div class="h-6 bg-gray-200 rounded w-48"></div>
+        <div class="h-8 bg-gray-200 rounded w-24"></div>
+      </div>
+
+      <!-- Main Content Skeleton -->
+      <div class="">
+        <!-- Description Section Skeleton -->
+        <div class="mb-3 border-b border-dashed pb-5">
+          <div class="h-5 bg-gray-200 rounded w-24 mb-2"></div>
+          <div class="space-y-2">
+            <div class="h-4 bg-gray-200 rounded w-full"></div>
+            <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-5/6"></div>
+          </div>
+        </div>
+
+        <!-- Model Type Section Skeleton -->
+        <div class="mb-4 flex items-center border-b border-dashed pb-4">
+          <div class="h-5 bg-gray-200 rounded w-20 mr-2"></div>
+          <div class="h-6 bg-gray-200 rounded w-16"></div>
+        </div>
+
+        <!-- Project Section Skeleton -->
+        <div class="mb-6 border-b border-dashed pb-4">
+          <div class="flex items-center mb-2">
+            <div class="h-5 bg-gray-200 rounded w-16 mr-2"></div>
+            <div class="w-5 h-5 bg-gray-200 rounded-full mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-32"></div>
+          </div>
+          
+          <!-- Path Section Skeleton -->
+          <div class="mt-2 flex items-center">
+            <div class="h-5 bg-gray-200 rounded w-8 mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-1 mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-48"></div>
+          </div>
+        </div>
+
+        <!-- Tags Section Skeleton -->
+        <div class="mb-4 border-b pb-4">
+          <div class="h-5 bg-gray-200 rounded w-12 mb-2"></div>
+          <div class="flex flex-wrap gap-2">
+            <div class="h-6 bg-gray-200 rounded w-16"></div>
+            <div class="h-6 bg-gray-200 rounded w-20"></div>
+            <div class="h-6 bg-gray-200 rounded w-14"></div>
+          </div>
+        </div>
+
+        <!-- Created Section Skeleton -->
+        <div class="gap-6 mb-6 border-b border-dashed pb-4">
+          <div class="flex items-center mb-3">
+            <div class="h-4 bg-gray-200 rounded w-20 mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-32"></div>
+          </div>
+
+          <div class="flex items-center">
+            <div class="h-4 bg-gray-200 rounded w-20 mr-2"></div>
+            <div class="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-24"></div>
+          </div>
+        </div>
+
+        <!-- Last Saved Section Skeleton -->
+        <div>
+          <div class="flex items-center mb-3">
+            <div class="h-4 bg-gray-200 rounded w-24 mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-32"></div>
+          </div>
+
+          <div class="flex items-center">
+            <div class="h-4 bg-gray-200 rounded w-24 mr-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-32"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Skeleton -->
+    <div class="w-80 h-screen border-l animate-pulse">
+      <div class="bg-white shadow-sm border-gray-200">
+        <div class="h-5 bg-gray-200 rounded w-20 mx-4 my-2"></div>
+        
+        <!-- Business owners Section Skeleton -->
+        <div class="">
+          <div class="flex items-center bg-tertiary px-4 py-2 justify-between mb-3">
+            <div class="h-4 bg-gray-200 rounded w-24"></div>
+            <div class="h-6 bg-gray-200 rounded w-12"></div>
+          </div>
+          <div class="p-4">
+            <div class="h-4 bg-gray-200 rounded w-36"></div>
+          </div>
+        </div>
+
+        <!-- Technical owners Section Skeleton -->
+        <div>
+          <div class="flex items-center bg-tertiary px-4 py-2 justify-between mb-3">
+            <div class="h-4 bg-gray-200 rounded w-28"></div>
+            <div class="h-6 bg-gray-200 rounded w-12"></div>
+          </div>
+          <div class="space-y-3 p-3">
+            @for (item of [1,2,3]; track item) {
+              <div class="flex items-center justify-between p-3 rounded-lg">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-gray-200 rounded-full mr-3"></div>
+                  <div>
+                    <div class="h-4 bg-gray-200 rounded w-24 mb-1"></div>
+                    <div class="h-3 bg-gray-200 rounded w-32"></div>
+                  </div>
+                </div>
+                <div class="w-4 h-4 bg-gray-200 rounded"></div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- Actual Content -->
+    <div class="flex">
+      <div class="flex-[2] pt-6 pr-4">
+        <!-- Header Section -->
+      <div class="flex justify-between items-start mb-5">
+        <div>
+          <h1 class="font-16-weight-700-line-24 text-gray-vvb">{{sourceData?.name}}</h1>
+        </div>
+        <button xvuiButton size="sm" (click)="onEdit()">
+          <img src="assets/images/icons/common/Edit-white.svg" alt="Edit" class="w-4 h-4 mr-2" />
+          Edit details
+        </button>
+      </div>
+
+      <!-- Main Content -->
+      <div class="">   
+        
+        <!-- Description Section -->
+         @if(sourceData?.description){
+          <div class="mb-3 border-b border pb-5">
+            <h3 class="font-14-weight-700-line-24 text-gray-vb">Description</h3>
+            <p class="font-13-weight-500-line-24 text-gray-n mt-2">
+             {{sourceData?.description}}
+            </p>
+          </div>
+         }
+        <div class="mb-6 border-b pb-4">
+          <xapi-data-model-additional-data
+            [organizationId]="sourceData?.organizationId ?? ''"
+            [projectId]="projectId()"
+            [catalogId]="sourceData?.catalogueId ?? ''"
+            [collectionId]="collectionId()"
+            [dataModelId]="sourceData?.dataModelVersionId ?? ''"
+            [relatedProjectId]="sourceData?.projectId ?? ''"
+          ></xapi-data-model-additional-data>
+        </div>
+        <div>
+          <xapi-data-model-link></xapi-data-model-link>
+        </div>
+      </div>
+      </div>
+      <div class="border-l border border-bright h-screen"></div>
+      <div class="w-[388px] pr-3">
+        <xapi-assignee 
+              [hasPermissionToEdit]="true"
+              [organizationId]="sourceData?.organizationId ?? ''"
+              [governanceArtifactId]="sourceData?.id ?? ''"
+              [versionId]="sourceData?.dataModelVersionId ?? ''"
+              [usingComponent]="'data-model'" />
+
+        <!-- Created and Last Saved Section -->
+        <div class=" gap-6 mb-3 mt-12 pl-4">
+          <div class="flex items-center">
+            <h3 class="font-12-weight-600-line-16 text-gray-vb mr-3">Created on :</h3>
+            <p class="font-12-weight-400-line-16 text-gray-vb">{{getTime(sourceData?.createdAt) | date:'dd/MM/yyyy HH:mm'}}</p>
+           
+          </div>
+
+          <div class="flex items-center mt-3">
+              <h4 class="font-12-weight-600-line-16 text-gray-vb mr-4">Created by:</h4>
+              <div class="flex items-center">
+                <img [src]="sourceData?.createdBy?.avatar || defaultAvatar" [alt]="sourceData?.createdBy?.name || 'User'" class="w-6 h-6 rounded-full mr-2" />
+                <span class="font-12-weight-600-line-16 text-gray-vb">{{sourceData?.createdBy?.name}}</span>
+              </div>
+          </div>
+        </div>
+        <div class="ml-4 border-b border-dashed bright-border my-2.5">
+          
+        </div>
+        <div class="pl-4 mt-3">
+          <div class="flex items-center">
+              <h3 class="font-12-weight-600-line-16 text-gray-vb mr-3">Last saved on :</h3>
+              <p class="font-12-weight-400-line-16 text-gray-vb">{{getTime(sourceData?.updatedAt) | date:'dd/MM/yyyy HH:mm'}}</p>
+            </div>
+
+            <div class="flex items-center mt-3">
+              <h3 class="font-12-weight-600-line-16 text-gray-vb mr-4">Last saved by:</h3>
+              <div class="flex items-center">
+                <img [src]="sourceData?.modifiedBy?.avatar || sourceData?.createdBy?.avatar || defaultAvatar" [alt]="sourceData?.modifiedBy?.name || sourceData?.createdBy?.name || 'User'" class="w-6 h-6 rounded-full mr-2" />
+                <span class="font-12-weight-600-line-16 text-gray-vb"> {{sourceData?.modifiedBy?.name || sourceData?.createdBy?.name}}</span>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div> 
+  }
+</div>

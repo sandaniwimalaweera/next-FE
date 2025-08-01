@@ -1,0 +1,14 @@
+.accordian-btn{
+    background: rgba(245, 245, 245, 0.64);
+
+    .accordian-btn-text{
+        color: #952CF1;
+        border-radius: 4px;
+        background: linear-gradient(91deg, rgba(120, 71, 255, 0.12) 0%, rgba(149, 44, 241, 0.12) 100%);     
+    }
+}
+
+.rotate-180 {
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
+}

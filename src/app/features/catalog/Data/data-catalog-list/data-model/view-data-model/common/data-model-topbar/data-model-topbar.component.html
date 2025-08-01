@@ -1,0 +1,151 @@
+<div class="flex items-center justify-between px-4 py-2 bg-white border">
+  <div class="flex items-center gap-2">
+    <div data-test-id="td-main-control-to-view-mode"
+      class="px-2 py-1.5 flex items-center w-[7rem] border rounded-sm h-8 cursor-pointer"
+      [ngClass]="{'border-primary activeBG': activeDataModelType() === DataModel.DESIGN}"
+      (click)="changeDataModelType(DataModel.DESIGN)">
+      @if (activeDataModelType() === DataModel.DESIGN) {
+      <img src="assets/images/icons/common/activeBtn.svg" alt="icon">
+      } @else {
+      <div class="deActiveBtn"></div>
+      }
+      <span data-test-id="td-main-control-view-mode-label" class="ml-1 text-xs font-medium leading-xl text-gray-vb"
+        [ngClass]="{'text-primary font-semibold': activeDataModelType() === DataModel.DESIGN}">Data Design</span>
+    </div>
+    <div data-test-id="td-main-control-to-view-mode"
+      class="px-2 py-1.5 flex items-center w-[7.188rem] border rounded-sm h-8 cursor-pointer"
+      [ngClass]="{'border-primary activeBG': activeDataModelType() === DataModel.LINEAGE}"
+      (click)="changeDataModelType(DataModel.LINEAGE)">
+      @if (activeDataModelType() === DataModel.LINEAGE) {
+      <img src="assets/images/icons/common/activeBtn.svg" alt="icon">
+      } @else {
+      <div class="deActiveBtn"></div>
+      }
+      <span data-test-id="td-main-control-view-mode-label" class="ml-1 text-xs font-medium leading-xl text-gray-vb"
+        [ngClass]="{'text-primary font-semibold': activeDataModelType() === DataModel.LINEAGE}">Data Lineage</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-4">
+
+    <!-- Details Dropdown -->
+    <div [xvuiMenuTriggerFor]="detailsMenu"
+      class="flex items-center gap-2 p-1.5 rounded border-gray-n cursor-pointer hover:bg-tertiary">
+      <span class="flex items-center gap-2"> <img src="/assets/images/icons/component/model-icon.svg"
+          alt="source-icon" /> </span>
+      <span class="text-gray-vvb text-xs font-semibold leading-5">{{ dataModelDetails()?.name }}</span>
+      <div class="px-1 py-0.5 text-xxs font-bold leading-4 text-white rounded ml-2 flex items-center"
+        [ngClass]="getModelTypeBackgroundColor(dataModelDetails()?.modelType)">
+        <span class=" font-11-weight-700-line-16">{{ dataModelDetails()?.modelType | titlecase }}</span>
+      </div>
+      <!-- <span class="px-1 py-0.5 font-11-weight-700-line-16 text-white bg-[#636C7D] rounded">{{dataModelDetails()?.sourceTypes?.[0] |
+        titlecase}}</span> -->
+      <span class="text-gray-b text-xxs font-medium leading-3">( Details )</span>
+      <img src="assets/images/icons/common/arrow-down.svg" alt="arrow" class="w-3 h-3" />
+
+      <xvui-menu #detailsMenu [menuWidth]="'413px'">
+        <div xvuiMenuItem class="!p-0 hover:!bg-transparent !cursor-default">
+            <!-- Project -->
+            <div class="px-3 pt-2 mb-2">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-[3.25rem] flex justify-between">
+                  <span class="text-gray-vb text-xs font-semibold leading-6">Project</span>
+                  <span class="text-gray-vb text-xs font-semibold leading-6">:</span>
+                </div>
+
+                <div class="flex items-center">
+                  <img [src]="currentProject?.avatar || 'assets/images/users/default-user.png'" 
+                       alt="Project" 
+                       class="w-5 h-5 mr-2 rounded-full object-cover" />
+                  <span class="text-gray-vb text-base font-semibold leading-4">{{currentProject?.name}}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Path -->
+            <div class="px-3 pb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-[3.25rem] flex justify-between">
+                  <span class="text-gray-vb text-xs font-semibold leading-6">Path</span>
+                  <span class="text-gray-vb text-xs font-semibold leading-6">:</span>
+                </div>
+                <span class="px-1 bg-tertiary rounded-sm items-center flex">
+                  <span class="text-transparent bg-clip-text bg-[linear-gradient(91deg,#7847FF_0%,#952CF1_100%)] text-xxs font-medium leading-4">
+                    /{{currentProject?.name}}/{{currentProject?.name}} catalog
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div class="border-b border-dashed my-1.5"></div>
+
+          <!-- Tags -->
+          <div class="px-3 pb-2 mt-3">
+            <div class="w-[3.25rem] flex justify-between mb-2">
+              <span class="text-gray-vb text-xs font-semibold leading-6">Tags</span>
+              <span class="text-gray-vb text-xs font-semibold leading-6">:</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              @for (tag of dataModelDetails()?.tags; track tag) {
+              <span class="px-2 py-1 bg-gray-vb rounded text-white text-base font-semibold leading-4 ">{{tag}}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </xvui-menu>
+    </div>
+    <div class="flex items-center gap-2">
+      <img src="\assets\images\icons\component\Versions.svg" alt="lock" class="w-4 h-4" />
+      <span class="text-gray-vvb text-xs font-semibold leading-5 italic">version {{ dataModelDetails()?.version }}</span>
+    </div>
+
+    <!-- Status Change Dropdown -->
+    <div [xvuiMenuTriggerFor]="statusMenu" 
+         class="flex items-center gap-2 p-1.5 cursor-pointer"
+         [class.opacity-50]="isStatusUpdating()"
+         [class.pointer-events-none]="isStatusUpdating()">
+      <img [src]="getStatusIcon(dataModelDetails()?.activeSwitch)" alt="status"/>
+      <span class="text-xs font-semibold leading-5" [style.color]="getStatusTextColor(dataModelDetails()?.activeSwitch)">
+        {{ getDesignStatus(dataModelDetails()?.activeSwitch)}}
+      </span>
+      @if (isStatusUpdating()) {
+        <div class="w-3 h-3 border border-gray-400 border-t-primary rounded-full animate-spin"></div>
+      } @else {
+        <img src="assets/images/icons/common/arrow-down.svg" alt="arrow" class="w-3 h-3" />
+      }
+
+      <xvui-menu #statusMenu [menuWidth]="'257px'" [padding]="'0.25rem 0'">
+          @if (getAvailableStatusTransitions().length > 0) {
+            @for (transition of getAvailableStatusTransitions(); track transition.action; let i = $index; let last = $last) {
+              <div xvuiMenuItem
+                   class="flex items-center justify-between py-2 rounded cursor-pointer"
+                   (click)="onDesignProgressSelect(transition)">
+                <div class="w-[7.063rem] flex items-baseline justify-between gap-2">
+                  <span class="text-xs font-medium text-gray-vb">
+                    {{ transition.action === 'forward' ? 'Move forward' : 'Move backward' }}
+                  </span>
+                  <img src="assets/images/icons/common/arrow-right-2.svg" 
+                       alt="arrow" />
+                </div>
+                <div class="w-[6.875rem] px-1 rounded text-xsm font-bold leading-5 items-center flex justify-center"
+                     [style.background-color]="getStatusButtonClass(transition.value)"
+                     [style.color]="getStatusTextColor(transition.value)">
+                  {{ transition.label }}
+                </div>
+              </div>
+              @if (!last) {
+                <div class="border-t border-dull"></div>
+              }
+            }
+          } @else {
+            <div class="px-3 py-2 text-sm text-gray-500 text-center">
+              No status changes available
+            </div>
+          }
+      </xvui-menu>
+    </div>
+
+    
+  </div>
+</div>

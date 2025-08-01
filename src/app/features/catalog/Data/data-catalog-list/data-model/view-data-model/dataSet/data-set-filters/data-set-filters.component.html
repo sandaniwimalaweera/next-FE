@@ -1,0 +1,223 @@
+<div class="flex items-center justify-between">
+  <div class="flex items-center gap-2">
+    <div class="search-input">
+      <input
+        type="text"
+        [formControl]="searchControl"
+        placeholder="Search"
+        [style.background]="searchControl.value ? 'hsl(var(--brightest-color))' : ''"
+      /> 
+      <span class="search-icon">
+        <img src="assets/images/icons/common/Magnifier.svg" alt="Search" />
+      </span>
+
+      @if (searchControl.value) {
+        <button 
+          type="button"
+          class="remove-icon"
+          (click)="clearSearch()"
+        >
+          <img src="assets/images/icons/common/close-black.svg" alt="Clear" />
+        </button>
+      }
+    </div>
+  
+    @if (searchControl.value) {
+      <span class="search-results">
+        Showing results for "{{ searchControl.value }}"
+      </span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2">
+    @if (hasActiveFilters()) {
+      <button 
+        type="button" 
+        class="flex items-center gap-2 px-1.5 py-2 bg-brightest text-title rounded-md font-11-weight-600-line-16"
+        (click)="clearAllFilters()"
+        title="Clear all filters"
+      >
+        Clear all filters <img src="assets/images/icons/actions/close.svg" height="10" width="10" alt="Close" />
+      </button>
+    }
+
+    <div class="common-filter">
+      <button
+        xvuiButton
+        [variant]="'outline'"
+        [size]="'sm'"
+        [xvuiMenuTriggerFor]="schemaMenu"
+      >
+        Schema
+        <span class="ml-2">
+          <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" />
+        </span>
+      </button>
+
+      <xvui-menu
+        #schemaMenu
+        [menuWidth]="'fit-content'"
+      >
+        <div class="flex flex-col">
+          @for (option of schemaOptions; track option.id) {
+            <button
+              class="filter-menu"
+              (click)="$event.stopPropagation()"
+            >
+              <!-- <input
+                type="checkbox"
+                [checked]="isStatusSelected(option.value)"
+                (change)="onStatusFilterChange(option.value)"
+              /> -->
+              <span>{{ option.label }}</span>
+            </button>
+          } @empty {
+            <div class="p-4 text-center text-sm loading-state">No Schemas</div>
+          }
+        </div>
+      </xvui-menu>
+    </div>
+
+    <div class="common-filter">
+      <button
+        xvuiButton
+        [variant]="'outline'"
+        [size]="'sm'"
+        [xvuiMenuTriggerFor]="typeMenu"
+      >
+        Type
+        <span class="ml-2">
+          <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" />
+        </span>
+      </button>
+
+      <xvui-menu
+        #typeMenu
+        [menuWidth]="'fit-content'"
+      >
+        <div class="flex flex-col">
+          @for (option of typeOptions; track option) {
+            <div class="filter-menu" (click)="onChangeTypeFilter(option)">
+              {{option}}
+            </div>
+          } @empty {
+            <div class="p-4 text-center text-sm loading-state">No Types</div>
+          }
+        </div>
+      </xvui-menu>
+    </div>
+
+      <!-- <div class="common-filter">
+        <button
+          xvuiButton
+          [variant]="'outline'"
+          [size]="'sm'"
+          [xvuiMenuTriggerFor]="tagsMenu"
+          [disabled]="loadingTags()"
+        >
+          Tags
+          @if (getSelectedTagsCount() > 0) {
+            <span class="font-semibold text-primary">({{ getSelectedTagsCount() }})</span>
+          }
+          @if (loadingTags()) {
+            <span class="text-xs text-normal-gray"> Loading...</span>
+          }
+          <span class="ml-2">
+            <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" />
+          </span>
+        </button>
+
+        <xvui-menu
+          #tagsMenu
+          [menuWidth]="'fit-content'"
+        >
+          <div class="flex flex-col filter-options">
+            @if (loadingTags()) {
+              <div class="p-4 text-center text-sm loading-state">Loading tags...</div>
+            } @else if (tagsOptions().length === 0) {
+              <div class="p-4 text-center text-sm empty-state">No tags available</div>
+            } @else {
+              @for (tag of tagsOptions(); track tag.id) {
+                <button
+                  class="filter-menu"
+                  (click)="$event.stopPropagation()"
+                >
+                  <input
+                    type="checkbox"
+                    [checked]="isTagSelected(tag.name)"
+                    (change)="onTagFilterChange(tag.name)"
+                  />
+                  <span>{{ tag.name }}</span>
+                </button>
+              }
+            }
+          </div>
+        </xvui-menu>
+      </div> -->
+
+      
+      <!-- <div class="common-filter">
+        <button
+          xvuiButton
+          [variant]="'outline'"
+          [size]="'sm'"
+          [xvuiMenuTriggerFor]="createdByMenu"
+          [disabled]="loadingCreators()"
+        >
+          Created By
+          @if (getSelectedCreatedByCount() > 0) {
+            <span class="font-semibold text-primary">({{ getSelectedCreatedByCount() }})</span>
+          }
+          @if (loadingCreators()) {
+            <span class="text-xs text-normal-gray"> Loading...</span>
+          }
+          <span class="ml-2">
+            <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" />
+          </span>
+        </button>
+
+        <xvui-menu
+          #createdByMenu
+          [menuWidth]="'fit-content'"
+        >
+          <div class="flex flex-col filter-options">
+            @if (loadingCreators()) {
+              <div class="p-4 text-center text-sm loading-state">Loading creators...</div>
+            } @else if (createdByOptions().length === 0) {
+              <div class="p-4 text-center text-sm empty-state">No creators available</div>
+            } @else {
+              @for (creator of createdByOptions(); track creator.id) {
+                <button
+                  class="filter-menu"
+                  (click)="$event.stopPropagation()"
+                >
+                  <input
+                    type="checkbox"
+                    [checked]="isCreatedBySelected(creator.id)"
+                    (change)="onCreatedByFilterChange(creator.id)"
+                  />
+                  <div class="flex items-center gap-2 flex-1">
+                      <img [src]="creator.avatar" [alt]="creator.name" class="w-4 h-4 rounded-full object-cover" />
+                    <span>{{ creator.name }}</span>
+                  </div>
+                </button>
+              }
+            }
+          </div>
+        </xvui-menu>
+      </div> -->
+    
+    <!-- currently not supported -->
+    <!-- <div class="flex items-center gap-2">
+      @if (displayType === DisplayTypeEnum.Table) {
+        <button xvuiIconButton (click)="setDisplayType(DisplayTypeEnum.Grid)">
+          <img src="/assets/images/icons/common/grid.svg" alt="Grid View" />
+        </button>
+      } @else {
+        <button xvuiIconButton (click)="setDisplayType(DisplayTypeEnum.Table)">
+          <img src="/assets/images/icons/common/bullet_list.svg" alt="Table View" />
+        </button>
+      }
+    </div> -->
+  </div>
+</div> 

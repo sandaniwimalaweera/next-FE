@@ -1,0 +1,45 @@
+<div class="data-model-policies bg-tertiary">
+  <!-- Header with title and Add button -->
+  <div class="policies-header flex items-center justify-between mb-4">
+    <h3 class="text-lg font-semibold leading-5 text-gray-vvb m-0 px-3 py-2">Attached policies</h3>
+    <button (click)="onAddPolicy()" xvuiButton
+      class="bg-primary h-7 rounded-xsm text-brightest !text-sm !font-semibold px-2 py-1.5">
+      <img src="assets/images/icons/common/PlusWhite.svg" alt="add" class="mr-2" />
+      Add
+    </button>
+  </div>
+
+  @if (policyItems().length > 0) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      @for (item of policyItems(); track item.id) {
+        <div class="p-1.5 h-11 flex items-center policy-item bg-brightest rounded-lg transition-all duration-200 hover:shadow-md border-l-4 border-l-purple-500">
+          <div class="flex items-center justify-between w-full">
+          <div class="policy-content flex items-center flex-1 min-w-0">
+            <div class="policy-icon mr-3 flex-shrink-0">
+              <img src="assets/images/products/policy/policy.svg" alt="policy" class="w-5 h-5" />
+            </div>
+            <div class="policy-details min-w-0 flex-1">
+              <h4 class="font-13-weight-600-line-16 text-title m-0 break-words">{{ item.title }}</h4>
+            </div>
+          </div>
+          @if (item.type) {
+            <span class="bg-gray-600 text-white px-2 py-1 rounded text-xs font-medium mr-2 flex-shrink-0">{{ item.type }}</span>
+          }
+          <button 
+            (click)="onRemovePolicy(item.id)"
+          >
+            <img src="assets/images/products/common/close-red.svg" alt="remove" />
+          </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <xapi-empty-response
+      [isEmptyData]="true"
+      [classType]="EmptyResponseType.POLICY"
+      [imageClass]="'h-[6.25rem] w-[8.75rem]'"
+      [searchTxtLength]="0"
+    />
+  }
+</div>

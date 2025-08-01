@@ -1,0 +1,279 @@
+@import 'policy-card.component.scss';
+
+.create-source-container {
+  .create-source-header {
+    align-items: center;
+
+    .subtitle {
+      color: hsl(var(--normal-gray));
+    }
+  }
+
+  .create-source-form {
+    .create-source-form-row-1 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+}
+
+.content-divider {
+  border-bottom: 1px dashed #E0E0E0;
+}
+
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container {
+  height: 56px !important;
+}
+
+::ng-deep .ng-select-MD.ng-select .ng-select-container {
+  height: 56px !important;
+  // padding-top: 15px !important;
+}
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input {
+  top: unset !important;
+}
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  color: #24272E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  padding-top: 10px;
+}
+
+::ng-deep .ng-select-MD.ng-select .ng-select-container .ng-value-container .ng-input > input {
+  color: #24272E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+::ng-deep .ng-select-MD.ng-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-optgroup{
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+
+.custom-checkbox {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.custom-checkbox input[type="checkbox"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.custom-checkbox .checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 16px;
+  width: 16px;
+  background-color: #fff;
+  border: 1px solid #a259ff; /* purple border */
+  border-radius: 2px; /* rounded corners */
+  transition: background 0.2s, border 0.2s;
+}
+
+.custom-checkbox input[type="checkbox"]:checked ~ .checkmark {
+  background-color: #f6f1ff; /* light purple background */
+  border: 1px solid #a259ff;
+}
+
+.custom-checkbox .checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.custom-checkbox input[type="checkbox"]:checked ~ .checkmark:after {
+  display: block;
+}
+
+.custom-checkbox .checkmark:after {
+  left: 4px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid #a259ff;
+  border-width: 0 2px 2px 0;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  content: "";
+  position: absolute;
+}
+
+
+.trash-icon {
+  filter: brightness(0) saturate(100%) invert(12%) sepia(86%) saturate(7434%) hue-rotate(13deg) brightness(101%) contrast(118%);
+}
+
+
+.mandatory-label::after {
+  content: '* :';
+  margin-left: 4px;
+  font-size: 14px;
+}
+
+.mandatory-label::after {
+  background: linear-gradient(to right, #ff0000 0%, #ff0000 50%, #98A0AE 50%, #98A0AE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.mandatory-label-with-tooltip::before {
+  content: '* :';
+  margin-left: 4px;
+  font-size: 14px;
+}
+
+.mandatory-label-with-tooltip::before {
+  background: linear-gradient(to right, #ff0000 0%, #ff0000 50%, #98A0AE 50%, #98A0AE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+
+.technology-tooltip {
+  background-color: #4a4a4a; /* Dark gray background */
+  color: #ffffff; /* White text color */
+  padding: 8px 12px; /* Adjust padding as needed */
+  border-radius: 4px; /* Rounded corners */
+  font-size: 12px; /* Adjust font size as needed */
+  line-height: 1.4; /* Adjust line height */
+  max-width: 200px; /* Maximum width of the tooltip */
+  word-wrap: break-word; /* Break long words */
+}
+
+.my-custom-tooltip {
+  background-color: #4a4a4a; /* Dark gray background */
+  color: #ffffff; /* White text color */
+  padding: 8px 12px; /* Adjust padding as needed */
+  border-radius: 4px; /* Rounded corners */
+  font-size: 12px; /* Adjust font size as needed */
+  line-height: 1.4; /* Adjust line height */
+  max-width: 200px; /* Maximum width of the tooltip */
+  word-wrap: break-word; /* Break long words */
+}
+
+.tooltip-arrow {
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid #4a4a4a; /* Make sure this color matches your tooltip background */
+  position: absolute;
+  bottom: -8px; /* Adjust this value if needed */
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+
+.create-source-config-info-icon {
+  filter: brightness(0) saturate(100%) invert(96%) sepia(6%) saturate(731%) hue-rotate(185deg) brightness(93%) contrast(95%);
+
+  & > :hover {
+    filter: brightness(0) saturate(100%) invert(30%) sepia(77%) saturate(6393%) hue-rotate(266deg) brightness(95%) contrast(98%);
+  }
+}
+
+
+::ng-deep .ng-select div, .ng-select input, .ng-select span {
+  color: #484E5C !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+}
+
+.file-delete-icon {
+  filter: brightness(0) saturate(100%) invert(41%) sepia(88%) saturate(5816%) hue-rotate(246deg) brightness(100%) contrast(101%);
+}
+
+.editable-div {
+  position: relative;
+  min-height: 1.5rem; /* Ensure some height for empty state */
+}
+
+.editable-div:empty::before {
+  content: attr(data-placeholder);
+  color: #aaa;
+  pointer-events: none;
+}
+
+
+
+.modal-with-border-radius .nsm-body {
+  border-radius: 8px !important;
+}
+
+/* Ensure tooltip overlay is above ngx-smart-modal */
+::ng-deep .cdk-overlay-container,
+::ng-deep .cdk-overlay-pane {
+  z-index: 10001 !important; /* A value higher than typical modal z-indexes */
+}
+
+.disabled-menu-item {
+  opacity: 0.6;
+  background-color: #f3f4f6;
+  pointer-events: none;
+}
+
+.policy-card {
+  position: relative;
+  overflow: visible;
+
+  .policy-title {
+    max-width: 100%;
+    line-height: 1.2;
+    height: 20px;
+  }
+
+  .policy-description {
+    height: 30px;
+    overflow: hidden;
+  }
+
+  // Close button container
+  .absolute.top-2.right-2 {
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+      transform: scale(1.1);
+      border-color: #d1d5db; // Slightly darker border on hover
+    }
+    
+    // Ensure the close button is always on top
+    &:hover, &:focus {
+      z-index: 100 !important;
+    }
+  }
+
+  &:hover {
+    .absolute.top-2.right-2 {
+      opacity: 1;
+    }
+  }
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-none {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}

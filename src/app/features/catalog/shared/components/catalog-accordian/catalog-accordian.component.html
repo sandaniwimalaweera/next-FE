@@ -1,0 +1,43 @@
+<!-- <div class="api-catalog-accordion">
+  <button
+    class="accordian-btn flex align-center space-between"
+    (click)="toggleContent(); $event.stopPropagation()"
+  >
+    <div class="type">
+      <div class="type-name">
+        {{ type() }}
+        @if (!isDesignDoc()) {
+        <span>({{ totalElements() }})</span>
+        }
+      </div>
+
+      <div class="item-count-div">
+        @if (isDesignDoc()) {
+        <span class="item-count-label">{{ itemCountLabel() }}</span>
+        }
+      </div>
+    </div>
+    <div class="toggle-btn flex align-center">
+      @if (catalogType() && catalogType() === 'data') {
+      <span style="margin-right: 0.8rem">
+        <button
+          xvuiButton
+          [size]="'xsm'"
+          style="width: max-content"
+          (click)="openModel(); $event.stopPropagation()"
+        >
+          {{ buttonName() }}
+        </button>
+      </span>
+      } @if (isDisplayNone()) {
+      <img src="assets/icons/arrow-head-right.svg" alt="dropdown-icon" />
+      } @else {
+      <img src="assets/icons/arrow-head-down.svg" alt="dropdown-icon" />
+      }
+    </div>
+  </button>
+
+  <div [style.display]="isDisplayNone() ? 'none' : 'block'">
+    <ng-template [ngTemplateOutlet]="contentTemplate"> </ng-template>
+  </div>
+</div> -->

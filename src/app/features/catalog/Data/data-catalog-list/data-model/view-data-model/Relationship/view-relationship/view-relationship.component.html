@@ -1,0 +1,30 @@
+<div class="w-[1400px]">
+    <div class="flex justify-between items-center p-6  border-b ">
+        <div class="font-18-weight-700-line-20 text-gray-vvb">
+            Datasets relationships 
+        </div>
+
+        <button xvuiIconButton class="border border-normal flex items-center justify-center rounded-full !h-8 !w-8 flex-shrink-0" (click)="onCancel()">
+            <img src="assets/images/icons/actions/close.svg" alt="Close" />
+        </button>
+    </div>
+   
+    <div class="px-6">
+        <div class="w-full h-[600px] border-l border-r " style="background-color: #F6F6F6;">
+            @if(databaseStorage.tables.length > 0) {
+            <db-management-flow 
+                [databaseStorage]="databaseStorage"
+                [allowConnectionCreation]="true"
+                (databaseAction)="onDatabaseAction($event)"
+                (databaseStorageChange)="onDatabaseStorageChange($event)">
+            </db-management-flow>
+            }@else{
+                <div class="flex justify-center items-center h-full">
+                    <div class="text-gray-vvb font-18-weight-700-line-20">
+                        No datasets found
+                    </div>
+                </div>
+            }
+        </div>
+</div>
+</div>

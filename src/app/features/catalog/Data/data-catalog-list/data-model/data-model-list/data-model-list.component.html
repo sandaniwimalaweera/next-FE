@@ -1,0 +1,215 @@
+@if (isLoading()) {
+  <xapi-card-shimmer [itemCount]="8" [columns]="4"></xapi-card-shimmer>
+} @else if (dataModels().length === 0) {
+  <xapi-empty-response
+    [isEmptyData]="true"
+    [classType]="EmptyResponseType.DATA_MODEL"
+    [height]="'300px'"
+  />
+} @else {
+  @if (displayType() === 'grid') {
+    <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); max-width: 100%;">
+      <div
+        *ngFor="let model of dataModels(); let i = index"
+        class="relative cursor-pointer w-full"
+        (click)="openNewTabForEditorVersion(model)">
+        <!-- Left border: shorter, not touching the top -->
+        <div class="absolute left-0 top-2 bottom-0 w-[calc(100%-5px)] bg-[#479CFE] rounded-bl-xl z-10 rounded-xl"></div>
+
+        <!-- Card content -->
+        <div class="relative z-20 bg-white border-gray-100 rounded-xl ml-1 mb-1 group">
+          <div class="absolute top-5 left-3 z-30">
+            <span class="p-1 rounded font-11-weight-700-line-16"
+              style="color: #FFF; background-color: #479CFE;">
+              {{ getModelTypeLabel(model.modelType) }}
+            </span>
+          </div>
+          <div class="flex justify-end px-4 pt-4">
+            <div class="w-6 h-6 rounded-full bg-tertiary p-1.5 mr-2.5 dataModelIcon">
+              <img class="source-icon" src="/assets/images/icons/component/Dashboard.svg" alt="icon"/>
+            </div>
+            <button
+              class="hidden group-hover:inline-block transition-opacity duration-200 w-8"
+              [xvuiMenuTriggerFor]="modelMenu"
+              (click)="$event.stopPropagation()">
+              <div class="w-full flex justify-center rounded items-center border border-[#9031F4] h-6">
+                <img src="assets/images/icons/common/horizontal_dots.svg"
+                  style="filter: brightness(0) saturate(100%) invert(19%) sepia(100%) saturate(2926%) hue-rotate(263deg) brightness(98%) contrast(96%);"
+                  class="w-3 h-3" alt="more"/>
+              </div>
+            </button>
+          </div>
+
+          <div class="flex justify-between items-start p-4 text-left">
+            <div>
+              <div class="flex items-center gap-2">
+                <div class="font-13-weight-600-line-16 text-gray-vvb truncate">{{ model.name }}</div>
+              </div>
+              <div class="font-11-weight-500-line-16 text-gray-vb mt-3 h-8 line-clamp-2 text-ellipsis break-words break-all overflow-hidden">
+                {{ model.description }}
+              </div>
+            </div>
+          </div>
+
+          <div class="border-b border-dashed border-dull"></div>
+
+          <!-- New Footer -->
+          <div class="px-4 py-2">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center">
+                @if (model.version) {
+                <span class="bg-primary text-brightest px-1.5 py-0.5 rounded font-11-weight-600-line-16 overflow-hidden text-ellipsis whitespace-nowrap max-w-[80px]" [title]="model.version">
+                  {{ model.version }}
+                </span>
+                }
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="px-1 py-0.5 rounded-xsm font-11-weight-700-line-16 whitespace-nowrap"
+                  [ngStyle]="{
+                    'background-color': getStatusColor(model.status),
+                    'color': getLabelColor(model.status)
+                  }">
+                  {{ getStatusLabel(model.status) }}
+                </span>
+                @if (!isProjectCatalog()) {
+                  <span class="px-1 py-0.5 rounded-[20px] bg-tertiary text-title font-08-weight-400-line-16 whitespace-nowrap max-w-[100px] overflow-hidden text-ellipsis" [title]="model.projectName">
+                    {{ model.projectName }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <xvui-menu #modelMenu [menuWidth]="'142px'">
+          <div xvuiMenuItem  class="font-12-weight-500-line-16 text-gray-b flex items-center" (click)="onEdit(model)">
+            <img src="assets\images\icons\ref\edit-pencil.svg" alt="Edit" />
+            <span class="ml-2">Edit</span>
+          </div>
+          @if (model.dataReferenceStatus === DesignStatus.TO_DO || model.dataReferenceStatus === DesignStatus.DESIGN_IN_PROGRESS) {
+            <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center" (click)="onDelete(model)">
+              <img src="assets/images/icons/common/Trash.svg" alt="Delete" />
+              <span class="ml-2">Delete</span>
+            </div>
+          }
+        </xvui-menu>
+      </div>
+    </div>
+  }
+
+  @if (displayType() === 'table') {
+    <div class="w-full overflow-x-auto">
+      <div class="min-w-[800px]">
+        <!-- Table Rows -->
+        <div class="relative">
+          <div class="absolute top-0 left-0 w-10 h-full bg-[#479CFE] z-[-2] rounded-md"></div>
+
+          <div *ngFor="let model of dataModels(); let isFirst = first; let isLast= last" 
+          [ngClass]="{
+            'rounded-tl-[4px] rounded-tr-[4px]': isFirst,
+            'rounded-bl-[4px] rounded-br-[4px] border-b-0': isLast
+          }"
+          class="flex bg-brightest border-b border-gray-200 text-sm items-center h-12 ml-2 cursor-pointer"
+          (click)="openNewTabForEditorVersion(model)">
+            <div class="w-[20%] px-6 flex items-center" [title]="model.name" [ngClass]="{'w-[25%]': isProjectCatalog()}">
+              <div class="font-medium text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis">{{ model.name }}</div>
+            </div>
+            <div class="w-[25%] px-6 flex items-center" [title]="model.description" [ngClass]="{'w-[30%]': isProjectCatalog()}">
+              <div class="text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis">{{ model.description }}</div>
+            </div>
+            <div class="w-[10%] px-6 whitespace-nowrap flex items-center justify-center">
+              <span class="p-1 rounded font-11-weight-700-line-16 text-white" style="background-color: #479CFE;">
+                {{ getModelTypeLabel(model.modelType) }}
+              </span>
+            </div>
+            
+            <div class="w-[10%] px-6 whitespace-nowrap flex items-center justify-center">
+              @if (model.version) {
+                <span class="bg-primary text-brightest px-1.5 py-0.5 rounded font-11-weight-600-line-16 max-w-[50px] overflow-hidden text-ellipsis whitespace-nowrap" [title]="model.version">
+                  {{ model.version }}
+                </span>
+              }
+            </div>
+            <div class="w-[10%] px-6 whitespace-nowrap flex items-center justify-center">
+              <span class="px-1 py-0.5 rounded-xsm font-11-weight-700-line-16"
+                [ngStyle]="{
+                  'background-color': getStatusColor(model.status),
+                  'color': getLabelColor(model.status)
+                }">
+                {{ getStatusLabel(model.status) }}
+              </span>
+            </div>
+            @if (!isProjectCatalog()) {
+              <div class="w-[10%] px-6 whitespace-nowrap text-gray-500 flex items-center justify-center">
+                <span class="px-1 py-0.5 rounded-[20px] bg-tertiary text-title font-08-weight-400-line-16 whitespace-nowrap max-w-[100px] overflow-hidden text-ellipsis" [title]="model.projectName">
+                  {{ model.projectName }}
+                </span>
+              </div>
+            }
+            <div class="w-[5%] px-6 whitespace-nowrap text-gray-500 flex items-center">
+              {{ model.createdOn | date:'dd MMM, yyyy' }}
+            </div>
+            <div class="w-[10%] px-6 whitespace-nowrap text-right flex justify-end">
+              <button
+                [xvuiMenuTriggerFor]="modelMenuTable"
+                originX="end"
+                originY="bottom"
+                overlayX="end"
+                overlayY="top"
+                class="transition-opacity duration-200 w-8"
+                (click)="$event.stopPropagation()">
+                <div class="w-full flex justify-center rounded items-center border border-[#9031F4] h-6">
+                  <img src="assets/images/icons/common/horizontal_dots.svg" 
+                  style="filter: brightness(0) saturate(100%) invert(19%) sepia(100%) saturate(2926%) hue-rotate(263deg) brightness(98%) contrast(96%);"
+                  class="w-3 h-3" alt="more"/>
+                </div>
+              </button>
+              <xvui-menu #modelMenuTable [menuWidth]="'142px'">
+                <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center" (click)="onEdit(model)">
+                  <img src="assets\images\icons\ref\edit-pencil.svg" alt="edit"/>
+                  <div class="ml-2">Edit</div>
+                </div>
+                @if (model.dataReferenceStatus === DesignStatus.TO_DO || model.dataReferenceStatus === DesignStatus.DESIGN_IN_PROGRESS) {
+                  <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center" (click)="onDelete(model)">
+                    <img src="assets/images/icons/common/Trash.svg" alt="Delete" />
+                    <span class="ml-2">Delete</span>
+                  </div>
+                }
+              </xvui-menu>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (totalRecords() > 0) {
+    <div class="mt-6">
+      <xapi-pagination
+        [totalRecords]="totalRecords()"
+        [recordsPerPage]="recordsPerPage()"
+        [currentPage]="currentPage()"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  }
+}
+
+<ngx-smart-modal
+  #deleteConfirmationModal
+  identifier="deleteConfirmationModal"
+  customClass="nsm-centered"
+  [dismissable]="false"
+>
+  <xapi-confirmation-popup
+    [popupTitle]="popupTitle()"
+    [popupMessage]="'All associated metadata, relationships, and history will be permanently removed. This action cannot be undone'"
+    [confirmButtonText]="'Yes, delete'"
+    [cancelButtonText]="'No, cancel'"
+    [action]="ActionType.DELETE"
+    [isLoadConformBtn]="isLoadingDelete()"
+    (confirm)="onConfirmDelete()"
+    (close)="onCloseDeleteModal()"
+  ></xapi-confirmation-popup>
+</ngx-smart-modal>

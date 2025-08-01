@@ -1,0 +1,44 @@
+<section id="catalogs">
+  <div class="flex font-16-weight-700-line-24 text-title">
+    <img alt="catalogs" [src]="
+        projectId
+          ? 'assets/images/products/catalog/pro-catalog.svg'
+          : 'assets/images/products/catalog/orgwithbg-catalog.svg'
+      " class="cat-icon" />
+
+    <span data-test-id="id_catalog_name">
+      {{ projectId ? projectName() : currentOrgName }}
+
+      @if (isDefaultOrg()) {
+      <span> Default </span>
+      } Catalog
+    </span>
+  </div>
+
+  <!-- isDefaultOrg -->
+
+   <!-- !isDefaultOrg -->
+  <div class="catalog-tab">
+    <div class="h-10 rounded-md flex-col bg-[hsl(var(--whisper-color))]" [XvuiTabInitial]="tabList[0]">
+      <div class="tab-header flex cursor-pointer p-1 h-10" xvuiTabList aria-label="tabs">
+        @for (tab of tabList; track tab) {
+        <button class="font-13-weight-600-line-16 text-title" [xvuiTabTrigger]="tab">
+          {{ tab }}
+        </button>
+        }
+      </div>
+
+      @for (tab of tabList; track tab) {
+      <div class="mt-6" [xvuiTabContent]="tab">
+        @if (tab === Scope.API) {
+        <xapi-api-catalog-list />
+        } @if (tab === Scope.DATA) {
+        <xapi-data-catalog-list />
+        } @if (tab === Scope.AI) {
+        <xapi-ai-catalog-list />
+        }
+      </div>
+      }
+    </div>
+  </div>
+</section>

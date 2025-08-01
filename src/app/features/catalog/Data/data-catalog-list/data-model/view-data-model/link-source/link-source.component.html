@@ -1,0 +1,108 @@
+<div class="bg-secondary py-3 pr-5 pl-3"> 
+    <div class="flex items-center justify-between mb-[18px]">
+      <h3 class="font-13-weight-700-line-24 text-gray-vb">Source system</h3>
+
+      <!-- menu to add source -->
+      <div>
+        <button 
+            [xvuiMenuTriggerFor]="sourceMenu"
+            originX="end"
+            originY="bottom"
+            overlayX="end"
+            overlayY="top"
+            [isScrollable]="true"
+            xvuiButton
+            class="bg-primary h-7 rounded-xsm text-brightest !text-xsm !font-semibold p-2">
+            <img src="assets/images/icons/common/PlusWhite.svg" alt="add" class="mr-2" />
+            Add
+        </button>
+
+        <xvui-menu #sourceMenu [menuWidth]="'245px'" [padding]="'0'">
+            <button class="source-dropdown-menu" (click)="$event.stopPropagation()" type="button">
+            <div class="search-section">
+                <div class="search-input">
+                <input 
+                    type="text" 
+                    placeholder="Search"
+                    [formControl]="searchControl"
+                    [disabled]="isLoadingSourceSystems()" />
+                <span class="search-icon">
+                    <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+                </span>
+                </div>
+            </div>
+
+            <div class="border-b border-normal"></div>
+
+            <div class="sources-section">
+                @if (isLoadingSourceSystems()) {
+                <span class="font-12-weight-500-line-16 text-gray-n">Loading...</span>
+                } @else if (filteredSources().length === 0) {
+                <p class="font-12-weight-500-line-16 text-gray-n">No sources found</p>
+                } @else {
+                <div class="sources-list">
+                    @for (source of filteredSources(); track source.sourceVersionId) {
+                    <div class="source-item">
+                        <div class="source-info">
+                        <input 
+                            type="checkbox" 
+                            [id]="'source-' + source.sourceVersionId"
+                            [checked]="isSourceSelected(source)"
+                            (change)="onSourceSelectionChange(source, $event)"
+                            class="source-checkbox"
+                            [disabled]="isUpdating()" />
+                        <label [for]="'source-' + source.sourceVersionId" class="source-label" [title]="source.name">
+                            {{ source.name }}
+                        </label>
+                        </div>
+                        <span title="{{ getSourceTypeName(source.connection.type) }}" class="px-1 py-0.5 text-brightest rounded-xsm font-11-weight-700-line-16 bg-gray-b max-w-[100px] overflow-hidden text-ellipsis whitespace-nowrap"> 
+                        {{ getSourceTypeName(source.connection.type) }}
+                        </span>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="border-b border-normal mt-2"></div>
+
+            <div class="px-3 py-2">
+                <button xvuiButton class="h-8 add-source-button" (click)="onSubmit()" [disabled]="isSubmitDisabled">
+                  Add selected sources
+                </button>
+            </div>
+            </button>
+        </xvui-menu>
+      </div>
+    </div>
+
+    <!-- list of linked sources -->
+    @if(linkedSources.length > 0){
+    <div class="grid grid-cols-2 gap-3">
+      @for (system of linkedSources; track system.sourceVersionId) {
+        <div class="flex items-center justify-between px-2 py-1.5 bg-brightest rounded-[3px]">
+          <div class="flex items-center">
+            <img class="mr-2" src="/assets/images/products/common/dashboard-gray.svg" alt="icon"/>
+            <span title="{{system.name}}" class="font-12-weight-600-line-16 text-title mr-2 max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap">{{system.name}}</span>
+            <span title="{{ getSourceTypeName(system.connection.type) }}" class="px-2 py-0.5 bg-gray-b text-brightest font-11-weight-700-line-16 rounded-xsm max-w-[150px] overflow-hidden text-ellipsis whitespace-nowrap">
+              {{ getSourceTypeName(system.connection.type) }}
+            </span>
+          </div>
+          <button 
+            (click)="onRemoveItem(system.sourceVersionId)"
+            [disabled]="isUpdating()"
+            title="Remove source">
+            <img src="assets/images/products/common/close-red.svg" alt="Delete" />
+          </button>
+        </div>
+        }
+    </div>
+    }@else{
+        <xapi-empty-response
+        [isEmptyData]="true"
+        [classType]="EmptyResponseType.SOURCE"
+        [imageClass]="'h-[4.146rem] w-[4rem]'"
+        [height]="'154px'"
+      />
+    }
+  </div>

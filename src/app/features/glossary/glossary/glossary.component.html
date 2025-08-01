@@ -1,0 +1,55 @@
+<section class="w-full p-6 bg-[hsl(var(--smoke-color))]">
+  <xapi-breadcrumb />
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-16-weight-700-line-24 text-title">Glossary Terms</h1>
+    @if (enableCreateGlossary) {
+      <button
+        class="bg-brightest uppercase flex gap-2 !leading-lg !font-semibold !text-sm text-title -mt-4"
+        xvuiButton
+        variant="outline"
+        size="sm"
+        (click)="onAddNewTerm()"
+      >
+        Create new glossary term
+      </button>
+    }
+  </div>
+  
+  <!-- Search and Filter Section -->
+  <xapi-glossary-filters
+    [displayType]="displayType()"
+    (filtersChange)="onFiltersChange($event)"
+    (searchChange)="onSearchChange($event)"
+    (displayTypeChange)="onDisplayTypeToggle($event)"
+  ></xapi-glossary-filters>
+
+  <!-- Glossary Terms Section -->
+  <xapi-glossary-list
+    [terms]="terms()"
+    [isLoading]="isLoading()"
+    [currentPage]="currentPage()"
+    [totalRecords]="totalRecords()"
+    [recordsPerPage]="recordsPerPage"
+    [searchOrFilterApplied]="searchOrFilterApplied"
+    [displayType]="displayType()"
+    [enableActionMenu]="enableCreateGlossary"
+    (pageChange)="onPageChange($event)"
+    (termClick)="onTermClick($event)"
+    (actionSelected)="onActionSelected($event)"
+  ></xapi-glossary-list>
+</section>
+
+<!-- Glossary Form Modal -->
+<ngx-smart-modal 
+  identifier="glossaryFormModal" 
+  #glossaryFormModal 
+  customClass="nsm-centered"
+  [dismissable]="false"
+>
+  <xapi-glossary-form 
+    [term]="modalTerm()" 
+    [mode]="modalMode()" 
+    [formTrigger]="formTrigger()"
+    (termSaved)="onTermSaved($event)"
+  ></xapi-glossary-form>
+</ngx-smart-modal>

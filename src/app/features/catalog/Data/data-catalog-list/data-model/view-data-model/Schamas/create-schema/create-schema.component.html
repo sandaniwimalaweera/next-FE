@@ -1,0 +1,103 @@
+<div class="w-[480px] p-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="font-18-weight-700-line-20 text-gray-vvb">{{ isEditMode ? 'Edit Schema' : 'Create New Schema' }}</div>
+            <div class="font-13-weight-500-line-16 text-gray-n mt-2">Let's fill the necessary info first</div>
+        </div>
+       
+        <button xvuiIconButton class="border border-normal flex items-center justify-center rounded-full !h-8 !w-8 flex-shrink-0" (click)="onCancel()">
+            <img src="assets/images/icons/actions/close.svg" alt="Close" />
+        </button>
+    </div>
+
+    <div class="mt-6">
+        <form [formGroup]="createSchemaForm">
+            <div class="flex gap-4">
+                <div class="flex-1 relative">
+                    <input xvuiInput type="text" placeholder="Schema Name" formControlName="name" 
+                           [class.error]="nameError" />
+                    <label for="name" class="mandatory-label" xvuiLabel>Name</label>
+                    <div *ngIf="nameError" class="error-message text-red-500 text-sm mt-1">
+                        {{ nameError }}
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <div class="relative">
+                        <label for="modelType" 
+                         [class.dropdown-label-without-value]="!createSchemaForm.get('schemaType')?.value"
+                         [class.dropdown-label-with-value]="createSchemaForm.get('schemaType')?.value"
+                          class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n ">Schema type :</label>
+                        <ng-select 
+                          class="custom-type-select"
+                          [searchable]="false"
+                          formControlName="schemaType"
+                          [items]="schemaTypes" 
+                          bindLabel="label" 
+                          bindValue="value"
+                          [clearable]="false">
+                        </ng-select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <xvui-text-area label="Description"
+                 formControlName="description"></xvui-text-area>
+            </div>
+
+            <div class="relative mt-4">
+                <label for="modelType" 
+                [class.top-2]="isTagsSelected"
+                [class.top-5]="!isTagsSelected"
+                  class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n ">Tags:</label>
+                <ng-select class="ng-select-MD" 
+                    #tagsSelect
+                    formControlName="tags"  
+                   [clearable]="false"
+                   [searchable]="false"
+                   [multiple]="true"
+                   [items]="tagsOptions"
+                   bindLabel="name"
+                   class="custom-type-select"
+                   [addTag]="true"
+                   [searchFn]="testSearch" 
+                   (search)="onSearch($event)"
+                   bindValue="id">
+                   <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                    {{ getItemNames(items) }}
+                  </ng-template>
+                  <ng-template ng-header-tmp>
+                    <input   #assigneeInput
+                        style="width: 100%;line-height: 24px"
+                         type="text" 
+                         class="form-control border focus:outline-none font-11-weight-500-line-16 px-2" 
+                         id="inputValidation" 
+                         placeholder="Search" 
+                         (input)="tagsSelect.filter(assigneeInput.value)"/>
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                    <div class="option-item flex items-center">
+                      <input 
+                        type="checkbox" 
+                        [checked]="item$.selected"
+                        class="checkbox-input flex-shrink-0"
+                      />
+                      <span class="option-text truncate max-w-[400px]">{{ item.name }}</span>
+                    </div>
+                  </ng-template>
+                 
+                </ng-select>
+            </div>
+
+        <div class="mt-8 flex gap-6">
+            <button xvuiButton variant="outline" class="w-full text-gray-n" [disabled]="isLoading" (click)="onCancel()">Cancel</button>
+            <button xvuiButton type="submit" 
+            [disabled]="createSchemaForm.invalid || isLoading || nameError"
+            class="w-full" (click)="onSubmit()">
+                <span *ngIf="!isLoading">{{isEditMode ? 'Update' : 'Create'}}</span>
+                <span *ngIf="isLoading">{{isEditMode ? 'Updating...' : 'Creating...'}}</span>
+            </button>
+        </div>
+        </form>
+    </div>
+</div>

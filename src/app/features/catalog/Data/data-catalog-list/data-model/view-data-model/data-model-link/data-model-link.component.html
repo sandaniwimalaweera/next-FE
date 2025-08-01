@@ -1,0 +1,27 @@
+<div class="data-model-link-tabs">
+    <div XvuiTabInitial="compliance" class="data-model-link-tabs">
+      <div xvuiTabList aria-label="policy sections tabs" class="bg-whisper rounded-md mb-4 h-10">
+        <button xvuiTabTrigger="compliance" class="px-3 py-2 rounded font-medium font-13-weight-500-line-16 text-gray-vb hover:text-title data-[state=active]:bg-brightest data-[state=active]:!font-semibold data-[state=active]:text-title transition-colors">
+            Compliance
+        </button>
+        <button xvuiTabTrigger="classifications" class="px-3 py-2 rounded font-medium font-13-weight-500-line-16 text-gray-vb hover:text-title data-[state=active]:bg-brightest data-[state=active]:!font-semibold data-[state=active]:text-title transition-colors">
+            Classifications
+        </button>
+        <button xvuiTabTrigger="policies" class="px-3 py-2 rounded font-medium font-13-weight-500-line-16 text-gray-vb hover:text-title data-[state=active]:bg-brightest data-[state=active]:!font-semibold data-[state=active]:text-title transition-colors">
+            Policies
+        </button>
+      </div>
+
+      <div xvuiTabContent="compliance" class="bg-tertiary px-2 -mt-1">
+       <xapi-data-model-compliance></xapi-data-model-compliance>
+      </div>
+
+      <div xvuiTabContent="classifications" class="bg-tertiary px-2 -mt-1">
+        <xapi-data-model-classifications></xapi-data-model-classifications>
+      </div>
+
+      <div xvuiTabContent="policies" class="bg-tertiary px-2 -mt-1">
+        <xapi-data-model-policies></xapi-data-model-policies>
+      </div>
+    </div>
+  </div>

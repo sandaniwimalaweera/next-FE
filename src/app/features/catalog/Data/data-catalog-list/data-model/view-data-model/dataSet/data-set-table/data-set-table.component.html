@@ -1,0 +1,140 @@
+<xvui-table class="mt-[-35px]">
+    <xvui-tr class="h-[35px]">
+        <xvui-th class="w-[18%]">
+        </xvui-th>
+        <xvui-th class="w-[25%] table-heading text-right px-4 pb-3 text-gray-n">
+            Description
+        </xvui-th>
+        <xvui-th class="w-[20%] table-heading justify-center px-4 pb-3 text-gray-n">
+            Classification
+        </xvui-th>
+        <xvui-th class="w-[10%] table-heading justify-center px-4 pb-3 text-gray-n">
+            Policy
+        </xvui-th>
+        <xvui-th class="w-[10%] table-heading justify-center px-4 pb-3 text-gray-n">
+            Type
+        </xvui-th>
+        <xvui-th class="w-[12%] table-heading text-right px-4 pb-3 text-gray-n">
+            Last updated
+        </xvui-th>
+        @if (hasPermissionToAction) {
+            <xvui-th class="w-[5%] table-heading text-right px-4 pb-3 text-gray-n">
+                <img src="assets/images/icons/common/more-circle.svg" alt="menu" />
+            </xvui-th>
+        }
+    </xvui-tr>
+
+    @for (dataSet of dataSetList; track dataSet.id) {
+        <xvui-tr class="bg-brightest cursor-pointer hover:bg-gray-50" (click)="onDataSetClick(dataSet)">
+            <xvui-td class="w-[18%] font-13-weight-600-line-16 px-4">
+                <span class="truncate flex-1 min-w-0">{{ dataSet.name }}</span>
+            </xvui-td>
+            
+            <xvui-td class="w-[25%] font-11-weight-500-line-16 px-4">
+                <div class="line-clamp-1 text-gray-b" [title]="dataSet.description">
+                    {{ dataSet.description }}
+                </div>
+            </xvui-td>
+            
+            <xvui-td class="w-[20%] justify-center font-11-weight-400-line-16 px-4">
+                <!-- @if (dataSet.domainTags && dataSet.domainTags.length > 0) {
+                    <div class="flex flex-wrap gap-1">
+                        @for (domain of dataSet.domainTags.slice(0, 1); track domain) {
+                            <span class="px-1 py-0.5 text-attention rounded-xsm font-12-weight-700-line-16 glossary-tag">
+                                {{ domain }}
+                            </span>
+                        }
+                        @if (dataSet.domainTags.length > 1) {
+                            <span class="text-gray-b font-10-weight-400-line-16 ml-1">
+                                +{{ dataSet.domainTags.length - 1 }}
+                            </span>
+                        }
+                    </div>
+                } -->
+            </xvui-td>
+            
+            <xvui-td class="w-[10%] justify-center px-4">
+                <!-- <span class="px-1 py-0.5 rounded-xsm font-11-weight-700-line-16"
+                        [style.background-color]="getStatusColor(dataSet.glossaryStatus)"
+                        [style.color]="getLabelColor(dataSet.glossaryStatus)">
+                    {{ getStatusLabel(dataSet.glossaryStatus) }}
+                </span> -->
+            </xvui-td>
+
+            <xvui-td class="w-[10%] justify-center px-4">
+                <div class="px-1 py-0.5 rounded-xsm bg-gray-b">
+                    <span class="text-foreground font-11-weight-700-line-16">{{dataSet.type}}</span>
+                </div>
+            </xvui-td>
+            
+            <xvui-td class="w-[12%] font-10-weight-400-line-16 text-right px-4">
+                <div class="flex gap-1 items-end">
+                    @if (dataSet.modifiedAt) {
+                        <span>{{ dataSet.modifiedAt | date : "dd MMM, yyyy" }}</span>
+                    }
+                    @if (dataSet.modifiedBy?.avatar) {
+                        <img [src]="dataSet.modifiedBy.avatar" alt="user" class="w-5 h-5 rounded-full" />
+                    }
+                </div>
+            </xvui-td>
+
+            @if (hasPermissionToAction) {
+                <xvui-td class="w-[5%] text-center px-4" (click)="$event.stopPropagation()">
+                    <button
+                        [xvuiMenuTriggerFor]="data_set_menu"
+                        [ngClass]="{'opacity-0 group-hover:opacity-100 transition-opacity': isMenuVisibleWithHover()}"
+                    >
+                        <img 
+                            [src]="isMenuOpened ? 
+                                'assets/images/products/policy/menu-primary.svg' :
+                                'assets/images/icons/common/menu-gray-32.svg'"
+                            alt="menu" 
+                        />
+                        <xvui-menu #data_set_menu class="menu-items" [menuWidth]="'185px'">
+                            <div class="flex flex-col">
+                                <button class="action-data-set-option" (click)="onActionSelected('edit', dataSet)">
+                                    <img src="assets/images/icons/common/Edit.svg" alt="Edit" />
+                                    <span>Edit</span>
+                                </button>
+    
+                                <!-- <button class="action-data-set-option" (click)="onClone()">
+                                    <img src="assets/images/products/common/clone.svg" alt="Clone" />
+                                    <span>Create relationship
+                                    </span>
+                                </button> -->
+    
+                                <div class="border-t border-dull my-1"></div>
+                                
+                                <button class="action-data-set-option" (click)="onDelete(dataSet)">
+                                    <img src="assets/images/products/common/delete.svg" alt="Delete" />
+                                    <span>Delete</span>
+                                </button>
+                            </div>
+                        </xvui-menu>
+                    </button>
+                </xvui-td>
+            }
+        </xvui-tr>
+    }
+</xvui-table>
+
+<ngx-smart-modal 
+    #dataSetConfirmationModal 
+    customClass="nsm-centered"
+    [identifier]="modalId" 
+    [dismissable]="false"
+>
+    <xapi-confirmation-popup
+        [popupTitle]="confirmationTitle()"
+        [popupMessage]="confirmationMessage()"
+        [inputPlaceholder]="'Enter the exact organization name*'"
+        [inputLabel]="'Enter the name of the organization'"
+        [confirmButtonText]="confirmationButtonText()"
+        [cancelButtonText]="'No, cancel'"
+        [action]="getConfirmationAction()"
+        [isButtonReversed]="getIsButtonReversed()"
+        [confirmButtonClass]="getButtonClass()"
+        (confirm)="onConfirmAction()"
+        (close)="onCloseConfirmation()"
+    />
+</ngx-smart-modal>

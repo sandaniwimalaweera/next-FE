@@ -1,0 +1,284 @@
+<div class="overflow-hidden">
+    <xapi-data-model-topbar></xapi-data-model-topbar>
+    <div class="flex h-[calc(100vh-64px)]">
+        <!-- Sidebar -->
+        <xapi-sidebar-data-editor [selectedItem]="'schemas'"></xapi-sidebar-data-editor>
+        
+        <!-- Main Content -->
+        <div class="flex-1 p-6 overflow-y-auto bg-tertiary">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                <div class="font-12-weight-500-line-16 text-gray-b">{{dataModelName()}} / Schemas</div>
+                <div class="flex items-center gap-2">
+                    <img src="assets/images/icons/component/Dashboard-purple.svg" alt="Data Schemas" class="w-4 h-4" />
+                    <h1 class="font-16-weight-700-line-24 text-gray-vvb">Data Schemas</h1>
+                </div>
+              </div>
+                <button xvuiButton (click)="onCreateSchema()"
+                class="h-7 text-white"
+                 [size]="'xsm'"
+                 style="font-size: 11px;font-weight: 700;" >
+                    Create Schema
+                </button>
+            </div>
+
+            <div class="mt-6">
+                <xapi-multi-filter 
+                    (filterChange)="onFilterChange($event)"
+                    (sortChange)="onSortChange($event)"
+                    [filterGroups]="filterGroups"
+                    [sortFields]="sortFields"
+                    (searchChange)="onSearchChange($event)"
+                    [sortDirections]="sortDirections"></xapi-multi-filter>
+            </div>
+
+            <!-- List Container -->
+            <div class="mt-6">
+                <!-- Table Header -->
+                <div class="min-w-[800px]"> <!-- Added minimum width container -->
+                    <div class="grid grid-cols-12 gap-4 p-3  rounded-t-lg font-12-weight-500-line-16 text-gray-b items-center">
+                        <div class="col-span-2 font-14-weight-700-line-24 text-gray-vvb">All data schemas<span class="font-12-weight-500-line-24 text-gray-n">({{totalNumberOfSchemas()}})</span></div>
+                        <div class="col-span-4 font-11-weight-500-line-16 text-gray-n">Description</div>
+                        <div class="text-center font-11-weight-500-line-16 text-gray-n">Schema type</div>
+                        <div class="text-center font-11-weight-500-line-16 text-gray-n">Datasets</div>
+                        <div class="text-center font-11-weight-500-line-16 text-gray-n">Fields</div>
+                        <div class="col-span-2 ont-11-weight-500-line-16 text-gray-n">Last updated</div>
+                        <div class="text-center w-5 h-5 rounded-full border flex items-center justify-center">
+                            <img src="/assets/images/icons/common/more.svg" class="w-2.5 h-2.5" />
+                        </div>
+                    </div>
+
+                    @if (isLoading()) {
+                        <xapi-table-shimmer [rowCount]="pageSize()"></xapi-table-shimmer>
+                    } @else {
+                        <!-- Table Body -->
+                        <div class="divide-y divide-gray-100 bg-white rounded-md">
+                            @for (schema of schemas; track schema) {
+                                <!-- Row Container -->
+                                <div class="hover:bg-gray-50 ">
+                                    <!-- Main Row -->
+                                    <div class="grid grid-cols-12 gap-4 p-3 items-center ">
+                                        <div class="col-span-2 truncate">
+                                            <span class="font-13-weight-600-line-24 text-gray-vvb">{{schema.name}}</span>
+                                        </div>
+                                        <div class="col-span-4 truncate font-11-weight-500-line-16 text-gray-vb">{{schema.description}}</div>
+                                        <div class="text-center">
+                                            <span class="px-1 py-0.5 rounded font-11-weight-700-line-16 text-white bg-[#636C7D]  ">{{schema.type | titlecase}}</span>
+                                        </div>
+                                        <div class="text-center font-11-weight-700-line-16 text-success">{{schema.dataSetCount}}</div>
+                                       
+                                        <div class="text-center font-11-weight-700-line-16 text-vibrant">{{schema.dataFieldCount}}</div>
+                                        <div class="col-span-2 font-10-weight-400-line-16 text-gray-vb flex items-center">
+                                            {{schema.modifiedAt * 1000 | date}}
+                                            <img [src]="schema.modifiedBy.profilePicture || 'assets/users/default-user.png'" alt="calendar" 
+                                            class="w-5 h-5 rounded-full ml-3"/>
+                                        </div>
+                                        <div class="flex justify-center gap-2">
+                                            <button 
+                                            [xvuiMenuTriggerFor]="schemaMenu"
+                                            class="p-1.5 border hover:bg-gray-100 rounded">
+                                            <img src="/assets/images/icons/common/more.svg" alt="menu" class="w-4 h-4"/>
+                                        </button>
+                                        <xvui-menu #schemaMenu [menuWidth]="'142px'">
+                                            <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center cursor-pointer p-1.5 hover:bg-tertiary" (click)="editSchema(schema)">
+                                                <img src="/assets/images/icons/common/Edit.svg" class="w-3 h-3" alt="edit"/>
+                                                <div class="ml-2">Edit</div>
+                                            </div>
+                                            <div xvuiMenuItem class="font-12-weight-500-line-16 text-gray-b flex items-center cursor-pointer p-1.5 hover:bg-tertiary" (click)="deleteSchema(schema)">
+                                                <img src="/assets/images/icons/common/Trash.svg" class="w-3 h-3" alt="delete"/>
+                                                <div class="ml-2">Delete</div>
+                                            </div>
+                                        </xvui-menu>
+                                            <button 
+                                                class="transform transition-transform p-1.5 bg-white rounded"
+                                                [class.rotate-180]="schema.isExpanded"
+                                                (click)="toggleRow(schema)">
+                                                <img src="assets\images\icons\arrow\arrow-down.svg" alt="expand" class="w-4 h-4"/>
+                                            </button>
+                                           
+                                        </div>
+                                    </div>
+
+                                    <!-- Expanded Content -->
+                                    @if (schema.isExpanded) {
+                                        <div class="p-4 ">
+                                            <div class="grid grid-cols-3 gap-4">
+                                                <div class="font-11-weight-500-line-16 text-gray-n">Classifications</div>
+                                                <div class="font-11-weight-500-line-16 text-gray-n">Policy</div>
+                                                <div class="font-11-weight-500-line-16 text-gray-n">Tags</div>
+                                            </div>
+                                            <div class="grid grid-cols-3 border rounded mt-2">
+                                                <div class="border-r border-dashed p-3">
+                                                    <div class="font-11-weight-700-line-16 text-luxury px-1 py-0.5 rounded bg-luxury/20 w-fit"> 
+                                                        Confidential
+                                                    </div>
+                                                
+                                                </div>
+                                                <div class="border-r border-dashed p-3">
+                                                    <div class="flex items-center justify-between w-full gap-4">
+                                                        @if (isLoadingPoliciesForSchema(schema.id)) {
+                                                            <div class="animate-pulse w-3/4 opacity-15">
+                                                                <div class="h-6 rounded w-full bg-gray-d"></div>
+                                                            </div>
+                                                        } @else if (getLinkedPoliciesForSchema(schema.id).length > 0) {
+                                                            <div class="space-y-2 w-[90%]">
+                                                                @for (policy of getLinkedPoliciesForSchema(schema.id); track policy.targetId) {
+                                                                    <div class="flex items-center justify-between gap-2 px-1.5 py-1 rounded border">
+                                                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                                                            <span class="font-12-weight-600-line-20 text-title truncate">
+                                                                                {{ policy.policyTitle }}
+                                                                            </span>
+                                                                        </div>
+                                                                        <div class="flex items-center">
+                                                                            <span class="px-1 py-0.5 mr-2 bg-primary text-brightest rounded-xsm font-11-weight-700-line-16">
+                                                                                {{ policy.policyVersion }}
+                                                                            </span>
+                                                                            <span class="px-1 py-0.5 text-brightest rounded-xsm font-11-weight-700-line-16 bg-gray-b truncate" 
+                                                                                    [title]="getPolicyTypeLabel(policy.policyType)">
+                                                                                {{ getPolicyTypeLabel(policy.policyType) }}
+                                                                            </span>
+                                                                            @if (enableAction) {
+                                                                                <button 
+                                                                                    type="button" 
+                                                                                    (click)="removePolicyFromSchema(schema, policy)"
+                                                                                    class="flex-shrink-0"
+                                                                                    title="Remove policy"
+                                                                                >
+                                                                                    <img src="assets/images/products/common/close-red.svg" alt="remove" />
+                                                                                </button>
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        } @else {
+                                                            <div class="font-12-weight-400-line-24 !text-gray-n italic">No policies linked</div>
+                                                        }
+                                                        <button 
+                                                            xvuiButton
+                                                            class="bg-primary h-7 rounded-xsm text-brightest !text-sm !font-semibold px-2 py-1.5"
+                                                            (click)="onPolicyLinked(schema)"
+                                                            [disabled]="isLoading()"
+                                                            title="Add policy">
+                                                            <img src="assets/images/icons/common/PlusWhite.svg" alt="add" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="p-3 flex flex-wrap gap-1.5">
+                                                    @for (tag of schema.tags; track tag) {  
+                                                        <div class="font-11-weight-700-line-16 text-white h-5 px-1 py-0.5 rounded bg-gray-vvb w-fit"> {{tag}} </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Empty State -->
+                        @if (!schemas?.length) {
+                            <xapi-empty-response
+                                [isEmptyData]="true"
+                                [classType]="EmptyResponseType.DATA_SCHEMA"
+                                [height]="'300px'"
+                            />
+                        }
+                    }
+
+                <!-- Pagination -->
+                @if (schemas.length > 0) {
+                    <div class="mt-6">
+                        <xapi-pagination
+                            (pageChange)="onPageChange($event)"
+                            [recordsPerPage]="pageSize()"
+                            [totalRecords]="totalNumberOfSchemas()">
+                        </xapi-pagination>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Schema Modal -->
+<ngx-smart-modal
+    id="createSchemaModal"
+    #createSchemaModal
+    identifier="createSchemaModal"
+    customClass="nsm-centered"
+    [dismissable]="false"
+    [closable]="false"
+>
+   <xapi-create-schema 
+   [createModel]="createSchemaModal"
+   [catalogId]="catalogId()"
+   [collectionId]="collectionId()"
+   [dataModeVersionlId]="dataModeVersionlId()"
+   [projectId]="projectId()"
+   (onSchemaCreated)="onSchemaCreated($event)"
+   [tagsOptions]="tagsOptions"
+   ></xapi-create-schema>
+</ngx-smart-modal>
+
+<!-- Delete Schema Modal -->
+<ngx-smart-modal
+    id="deleteSchemaModal"
+    #deleteSchemaModal
+    identifier="deleteSchemaModal"
+    customClass="nsm-centered"
+    [dismissable]="false"
+    [closable]="false"
+>
+    <xapi-confirmation-popup
+        [model]="deleteSchemaModal"
+        [popupTitle]="'Delete Schema'"
+        [popupMessage]="'Are you sure you want to delete the schema ' + (selectedSchema?.name || '') + '? This action is irreversible. This schema will unlink from all associated datasets.'"
+        [confirmButtonText]="'Yes, delete'"
+        [cancelButtonText]="'No, cancel'"
+        [action]="ActionType.DELETE"
+        (close)="onDeleteCancel()"
+        [isLoadConformBtn]="isLoadConformBtnForDelete()"
+        (confirm)="onDeleteConfirm($event)"
+    >
+    </xapi-confirmation-popup>
+</ngx-smart-modal>
+
+<ngx-smart-modal
+    #editSchemaModal
+    identifier="editSchemaModal"
+    customClass="nsm-centered"
+    [dismissable]="false"
+    [closable]="false"
+>
+    <xapi-create-schema 
+        [isEditMode]="true"
+        [createModel]="editSchemaModal"
+        [catalogId]="catalogId()"
+        [collectionId]="collectionId()"
+        [dataModeVersionlId]="dataModeVersionlId()"
+        [projectId]="projectId()"
+        [editData]="selectedSchema?.id || null"
+        (onSchemaCreated)="onSchemaCreated($event)"
+        [tagsOptions]="tagsOptions"
+        ></xapi-create-schema>
+    </ngx-smart-modal>
+
+<!-- Policy Link Modal -->
+<ngx-smart-modal
+  customClass="nsm-centered"
+  [dismissable]="false"
+  #policyLinkModal
+  identifier="policyLinkModal">
+  @if (showPolicyLinkComponent()) {
+    <xapi-policy-link
+      [title]="'Link a policy to this schema'"
+      [sourceType]="AssetType.SCHEMA"
+      [sourceId]="selectedSchema?.id || ''"
+      [targetType]="AssetType.POLICY"
+      (linkPolicy)="onPolicyLinkSuccess($event)"
+      (close)="onClosePolicyLink()"
+    ></xapi-policy-link>
+  }
+</ngx-smart-modal>

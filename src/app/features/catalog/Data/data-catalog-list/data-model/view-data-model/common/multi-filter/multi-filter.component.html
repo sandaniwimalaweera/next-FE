@@ -1,0 +1,115 @@
+<!-- Main container -->
+<div class="flex items-center gap-4 w-full">
+  <!-- Search input -->
+   <div class="flex-1 flex items-center gap-2">
+  <div class="relative ">
+    <input 
+      type="text" 
+      [formControl]="searchControl"
+      class="w-[160px] h-7 font-11-weight-500-line-16 bg-tertiary pl-10 pr-4 py-2 border rounded focus:outline-none  focus:border-primary focus:bg-white"
+      placeholder="Search...">
+    <svg 
+      class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500"
+      xmlns="http://www.w3.org/2000/svg" 
+      fill="none" 
+      viewBox="0 0 24 24" 
+      stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+  </div>
+  <div *ngIf="searchControl.value" class="font-11-weight-500-line-16 text-gray-vvb">
+    Showing results for "{{ searchControl.value }}"
+  </div>
+  </div>
+
+  <!-- Filter and Sort buttons -->
+  <div class="flex gap-2">
+    <!-- Filter Groups -->
+    <div *ngFor="let group of filterGroups" class="relative">
+      <button 
+        xvuiButton
+        [variant]="'outline'"
+        [size]="'xsm'"
+        [xvuiMenuTriggerFor]="filterMenu"
+        style="border-color: rgba(130, 138, 156, 0.24);font-size: 11px;font-weight: 600;"
+        class="flex items-center gap-2 font-11-weight-600-line-16 text-gray-b">
+        {{ group.name }}
+        <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" class="w-3 h-3" />
+      </button>
+
+      <xvui-menu #filterMenu [menuWidth]="'fit-content'">
+        <div class="flex flex-col p-2">
+          <div *ngFor="let option of group.options" class="flex items-center gap-2 py-1">
+            <button 
+              class="filter-menu w-full"
+              (click)="$event.stopPropagation()"
+              xvuiMenuItem>
+              <input 
+                type="checkbox"
+                [id]="option.value"
+                [(ngModel)]="option.checked"
+                (change)="onOptionChange(group, option)"
+                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+              <label [for]="option.value" class="text-sm text-gray-700">{{ option.label }}</label>
+            </button>
+          </div>
+        </div>
+      </xvui-menu>
+    </div>
+
+    <!-- Sort Button -->
+    <div class="relative">
+      <button 
+        xvuiButton
+        [variant]="'outline'"
+        [size]="'xsm'"
+        [xvuiMenuTriggerFor]="sortMenu"
+        style="border-color: rgba(130, 138, 156, 0.24);font-size: 11px;font-weight: 600;"
+        class="flex items-center gap-2 font-11-weight-600-line-16 text-gray-b">
+        Sort
+        <img src="assets/images/icons/arrow/menu-arrow.svg" alt="Arrow Down" class="w-3 h-3" />
+      </button>
+
+      <xvui-menu #sortMenu [menuWidth]="'fit-content'">
+        <div class="flex flex-col p-2">
+          <!-- Sort Fields -->
+          <div class="flex flex-col gap-1 mb-2 border-b pb-2">
+            <div *ngFor="let field of sortFields" class="flex items-center gap-2 py-1">
+              <button 
+                class="filter-menu w-full"
+                (click)="$event.stopPropagation()"
+                xvuiMenuItem>
+                <input 
+                  type="checkbox"
+                  [id]="field.value"
+                  [(ngModel)]="field.checked"
+                  (change)="onSortFieldChange(field)"
+                  class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <label [for]="field.value" class="text-sm text-gray-700">{{ field.label }}</label>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Sort Direction -->
+          <div class="flex flex-col gap-1">
+            <div *ngFor="let direction of sortDirections" class="flex items-center gap-2 py-1">
+              <button 
+                class="filter-menu w-full"
+                (click)="$event.stopPropagation()"
+                xvuiMenuItem>
+                <input 
+                  type="checkbox"
+                  [id]="direction.value"
+                  [(ngModel)]="direction.checked"
+                  (change)="onSortDirectionChange(direction)"
+                  [name]="'sortDirection'"
+                  class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <label [for]="direction.value" class="text-sm text-gray-700">{{ direction.label }}</label>
+              </button>
+            </div>
+          </div>
+        </div>
+      </xvui-menu>
+    </div>
+  </div>
+</div>

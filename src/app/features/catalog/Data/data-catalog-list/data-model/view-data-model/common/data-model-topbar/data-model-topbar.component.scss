@@ -1,0 +1,44 @@
+.label-data-model {
+  background: rgba(71, 157, 255, 0.1);
+}
+
+.data-model-icon {
+  background: rgba(71, 157, 255, 0.1);
+  border-radius: 4px;
+}
+
+.status-wrapper {
+  .status-text {
+    &.text-gray-b {
+      color: #636C7D;
+    }
+    &.text-luxury-color {
+      color: #479DFF;
+    }
+    &.text-destructive-color {
+      color: #FF4D4F;
+    }
+    &.text-success-color {
+      color: #52C41A;
+    }
+  }
+}
+
+.deActiveBtn{
+  border: 1px solid #CED3DE;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.activeBG{
+  background: linear-gradient(91deg, rgba(120, 71, 255, 0.04) 0%, rgba(149, 44, 241, 0.04) 100%);
+}
+
+.source-icon {
+  filter: brightness(0) saturate(100%) invert(60%) sepia(5%) saturate(993%) hue-rotate(184deg) brightness(90%) contrast(88%);
+}
+
+::ng-deep .cdk-overlay-pane {
+  margin-top: 8px !important;
+}

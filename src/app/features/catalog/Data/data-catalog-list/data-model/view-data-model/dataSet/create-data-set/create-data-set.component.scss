@@ -1,0 +1,101 @@
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container {
+    height: 56px !important;
+}
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input {
+    top: unset !important;
+}
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+    color: #24272E;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    padding-top: 10px;
+}
+::ng-deep .ng-select-MD.ng-select .ng-select-container .ng-value-container .ng-input > input {
+    color: #24272E;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+}
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+    color: #24272E;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    padding-top: 10px;
+}
+::ng-deep .ng-select-MD.ng-select .ng-select-container .ng-value-container .ng-input > input {
+    color: #24272E;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+}
+::ng-deep .ng-select-MD.ng-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option{  
+    color: #24272E;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+}
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container {
+    height: 56px !important;
+}
+::ng-deep .ng-select-MD.ng-select .ng-select-container {
+    height: 56px !important;
+    // padding-top: 15px !important;
+}
+::ng-deep .custom-ng-select .ng-select-container {
+  min-height: 3.5rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid hsl(var(--normal-border));
+  font-size: var(--font-base);
+  font-weight: 600;
+  line-height: var(--leading-lg);
+  color: hsl(var(--vv-bright-gray));
+
+  .ng-value {
+    margin-top: 1rem;
+  }
+
+  .ng-placeholder {
+    padding-top: 0.75rem;
+  }
+}
+
+.mandatory-label::after {
+    content: '* :';
+    margin-left: 4px;
+    font-size: 14px;
+}
+
+.mandatory-label::after {
+    background: linear-gradient(to right, #ff0000 0%, #ff0000 50%, #98A0AE 50%, #98A0AE 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.create-new-option {
+    width: 100%;
+    padding: 0.8rem;
+    text-align: left;
+    color: hsl(var(--v-bright-gray));
+    font-style: italic;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+
+    &:hover, &:focus {
+      background-color: hsl(var(--tertiary-background));
+    }
+
+    &:focus {
+      outline: none;
+    }
+}
+
+.validation-error {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 4px;
+}

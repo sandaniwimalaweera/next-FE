@@ -1,0 +1,186 @@
+<div class="create-source-container p-6">
+  <div class="create-source-header">
+    <div class="flex justify-between items-center">
+      <div>
+        <h2 class="text-gray-vvb font-18-weight-700-line-20">{{selectedDataModelId() ? 'Edit Data Model' : 'Create New Data Model'}}</h2>
+        <div class="text-gray-n font-13-weight-500-line-16 mt-2">{{selectedDataModelId() ? 'Edit the data model by updating the form below.' : 'Let\'s create a new data model by filling the form below.'}}</div>
+      </div>
+      <button xvuiButton class="border rounded-full w-8 h-8"
+           [variant]="'ghost'" [size]="'xsm'" (click)="cancelCreateDataModel()">
+        <img src="assets/images/icons/actions/close.svg" alt="close" class="w-4 h-4" />
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="createDataModelForm">
+    <div class="create-source-form mt-6">
+      <div class="create-source-form-row-1 grid grid-cols-2 gap-6">
+        <div class="relative">
+          <input id="name"
+                  xvuiInput
+                  formControlName="name"
+                  type="text"
+                  placeholder="name"
+                  style="padding-right: 30px"
+                />
+                <label for="name" class="mandatory-label" xvuiLabel>Name</label>
+          <div *ngIf="isNameDuplicateChecking" class="absolute top-5 right-4 w-4 h-4">
+            <img src="/assets/images/icons/actions/loading-icon.svg" alt="info" />
+          </div>
+          <div *ngIf="!isNameDuplicate && createDataModelForm.get('name')?.touched" class="validation-error">Name should be unique</div>
+          <div *ngIf="createDataModelForm.get('name')?.hasError('required') && createDataModelForm.get('name')?.touched" class="validation-error">Name is required</div>
+          <div *ngIf="createDataModelForm.get('name')?.hasError('pattern') " class="validation-error">Special characters are not allowed.</div>
+        </div>
+        <div class="relative">
+          <input xvuiInput type="text" formControlName="version" id="version" placeholder="Version" />
+          <label for="version" class="mandatory-label" xvuiLabel>Version</label>
+          <div *ngIf="createDataModelForm.get('version')?.invalid && createDataModelForm.get('version')?.touched" class="validation-error">
+            <div *ngIf="createDataModelForm.get('version')?.hasError('required')">Version is required</div>
+            <div *ngIf="createDataModelForm.get('version')?.hasError('pattern')">Allowed special characters: . - +</div>
+          </div>
+        </div>
+      </div>
+      <div class="create-source-form-row-1 grid grid-cols-1 gap-6 mt-4">
+        <div class="relative">
+          <label for="modelType" 
+            [class.top-2]="createDataModelForm.get('modelType')?.value"
+            [class.top-5]="!createDataModelForm.get('modelType')?.value"
+            class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n mandatory-label">Model type</label>
+
+          <ng-select class="ng-select-MD" 
+            [items]="modelTypes" 
+            bindLabel="label" 
+            bindValue="value"
+            [clearable]="false"
+            formControlName="modelType">
+            <ng-template ng-option-tmp let-item="item">
+              <div class="flex items-center justify-between w-full">
+                <span>{{ item.label }}</span>
+                <div class="relative">
+                  <img 
+                    src="assets/images/icons/common/info-gray.svg" 
+                    alt="info" 
+                    (mouseenter)="showTooltip($event, item.tooltip)"
+                    (mouseleave)="hideTooltip()"
+                  />
+                  @if (activeTooltip === item.tooltip) {
+                    <div class="model-type-tooltip">
+                      <div class="tooltip-content">
+                        {{ item.tooltip }}
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </ng-template>
+          </ng-select>
+          <div *ngIf="createDataModelForm.get('modelType')?.invalid && createDataModelForm.get('modelType')?.touched" class="validation-error">Model type is required</div>
+        </div>
+      </div>
+      <div class="create-source-form-row-1 mt-4">
+        <div class="relative">
+          <label for="project" 
+            [class.top-2]="createDataModelForm.get('project')?.value"
+            [class.top-5]="!createDataModelForm.get('project')?.value"
+            class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n mandatory-label">Project</label>
+          <ng-select class="ng-select-MD w-full" 
+          [items]="listOfProject()" 
+          bindLabel="name" 
+          bindValue="id" 
+          formControlName="project" 
+          [loading]="isLoadAllProject()" 
+          (change)="onProjectChange($event)">
+        </ng-select>
+          <div *ngIf="createDataModelForm.get('project')?.invalid && createDataModelForm.get('project')?.touched" class="validation-error">Project is required</div>
+        </div>
+      </div>
+      <div class="create-source-form-row-1 mt-4">
+        <div class="relative">
+          <label for="path" class="absolute top-2.5 left-4 z-10 font-12-weight-500-line-16 text-gray-n mandatory-label">Path</label>
+
+          <input xvuiInput type="text" formControlName="path" placeholder="Path" class="w-full" />
+          <img src="assets\images\icons\ref\Folder.svg" alt="folder"
+            class="w-4 h-4 absolute top-5 right-5" />
+        </div>
+      </div>
+      <div class="create-source-form-row-1 grid grid-cols-1 gap-6 mt-4">
+        <div class="relative">
+          <label for="sourceSystems" class="absolute top-2.5 left-4 z-10 font-12-weight-500-line-16 text-gray-n">Source Systems</label>
+
+          <ng-select class="ng-select-MD" 
+            [items]="sourceSystems" 
+            bindLabel="name" 
+            bindValue="sourceVersionId"
+            [multiple]="true"
+            [searchable]="true"
+            [loading]="isLoadingSourceSystems()"
+            [clearable]="true"
+            [notFoundText]="'No source systems found'"
+            formControlName="sourceSystems">
+            <ng-template ng-option-tmp let-item="item">
+              <div class="flex items-center justify-between w-full">
+                <span>{{ item.name }}</span>
+              </div>
+            </ng-template>
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              @if (items.length > 0) {
+                @if (items.length === 1) {
+                  <span class="font-12-weight-400-line-16 text-gray-vb">{{ items[0].name }}</span>
+                }
+                @if (items.length > 1) {
+                  <span class="font-12-weight-400-line-16 text-gray-vb">{{ items[0].name }} + {{ items.length - 1 }} more</span>
+                }
+              }
+            </ng-template>
+          </ng-select>
+        </div>
+      </div>
+      <div class="create-source-form-row-1 grid grid-cols-1 gap-6 mt-4">
+        <div class="relative">
+          <label for="tags" 
+          [class.top-2]="isTagsSelected"
+          [class.top-5]="!isTagsSelected"
+          class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n">Tags</label>
+
+          <ng-select class="ng-select-MD" 
+            [items]="tagsOptions" 
+            bindLabel="name" 
+            bindValue="name"
+            [multiple]="true"
+            [addTag]="true"
+            addTagText="Add tag"
+            [notFoundText]="'No tags found, you can add a new tag'"
+            [searchable]="true"
+            formControlName="tags">
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              @if (items.length > 0) {
+                @if (items.length === 1) {
+                  <span class="font-12-weight-400-line-16 text-gray-vb">{{ items[0].name }}</span>
+                }
+                @if (items.length > 1) {
+                  <span class="font-12-weight-400-line-16 text-gray-vb ml-1">+ {{ items.length - 1 }} more</span>
+                }
+              }
+            </ng-template>
+          </ng-select>
+        </div>
+      </div>
+      <div class="create-source-form-row-2 mt-4">
+        <div class="relative">
+          <xvui-text-area label="Description" formControlName="description"></xvui-text-area>
+        </div>
+
+            <div *ngIf="createDataModelForm.get('description')?.invalid && createDataModelForm.get('description')?.touched" class="validation-error mt-1">Description max length is 256 characters</div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="content-divider"></div>
+
+<div class="create-source-footer flex justify-end p-6">
+  <button xvuiButton [variant]="'outline'" class="w-60 text-gray-n" (click)="cancelCreateDataModel()">Cancel</button>
+  <button xvuiButton class="ml-6 w-60"
+    [disabled]="isCreateLoading || createDataModelForm.invalid || isNameDuplicateChecking || !isNameDuplicate || (selectedDataModelId() && !hasFormChanges())"
+    (click)="createDataModel()">{{selectedDataModelId() ? 'Update' : 'Create'}}</button>
+</div>

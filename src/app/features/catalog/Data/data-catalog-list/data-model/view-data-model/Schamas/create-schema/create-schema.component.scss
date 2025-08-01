@@ -1,0 +1,62 @@
+.mandatory-label::after {
+  content: '*:';
+  font-size: 14px;
+  background: linear-gradient(to right, #E4503A 0%, #E4503A 50%, #98A0AE 50%, #98A0AE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container {
+  height: 56px !important;
+}
+
+::ng-deep .ng-select-MD.ng-select .ng-select-container {
+  height: 56px !important;
+}
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input {
+  top: unset !important;
+}
+
+::ng-deep .ng-select-MD.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  color: #24272E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  padding-top: 10px;
+}
+
+::ng-deep .ng-select-MD.ng-select .ng-select-container .ng-value-container .ng-input > input {
+  color: #24272E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.dropdown-label-without-value {
+  top: 20px;
+}
+
+.dropdown-label-with-value {
+  top: 8px;
+}
+
+
+::ng-deep .custom-type-select .ng-select-container {
+    min-height: 3.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid hsl(var(--normal-border));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: hsl(var(--vv-bright-gray));
+  
+    .ng-value {
+      margin-top: 1rem;
+    }
+  
+    .ng-placeholder {
+      padding-top: 0.75rem;
+    }
+  }

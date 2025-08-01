@@ -1,0 +1,125 @@
+<!-- <div
+*ngIf="(organizationType === 'DEFAULT' && (currentApiCount === maximumApiCount || currentApiModelCount === maximumApiModelCount) )"
+class="waring-msg-people flex space-between margin-top-1"
+>
+<div class="warning-left flex">
+  <div class="warning-line"></div>
+  <div class="waring-content flex align-center">
+    <img src="assets/icons/alert.svg" />
+    <div *ngIf="((currentApiCount === maximumApiCount) && (currentApiModelCount !== maximumApiModelCount))">
+      <div class="waring-msg">
+        <div class="warning-title">
+          Maximum API Limit Reached!
+        </div>
+        <div class="warning-description">
+          This organization has reached the maximum number of APIs allowed. You may
+          <span class="a-tag" style="margin-left: 0.3rem">create a new organization</span>
+          to continue adding new APIs or
+          <span class="a-tag" style="margin-left: 0.3rem"
+            >remove existing APIs</span>
+          to make room for new additions.
+        </div>
+      </div>
+    </div>
+    <div *ngIf="((currentApiModelCount === maximumApiModelCount) && (currentApiCount !== maximumApiCount))">
+      <div class="waring-msg">
+        <div class="warning-title">
+          Maximum API model Limit Reached!
+        </div>
+        <div class="warning-description">
+          This organization has reached the maximum number of API models allowed. You may
+          <span class="a-tag" style="margin-left: 0.3rem">create a new organization</span>
+          to continue adding new API models or
+          <span class="a-tag" style="margin-left: 0.3rem">remove existing API Models</span>
+           to make room for new additions.
+        </div>
+      </div>
+    </div>
+    <div *ngIf="((currentApiCount === maximumApiCount) && (currentApiModelCount === maximumApiModelCount))">
+      <div class="waring-msg">
+        <div class="warning-title">
+          Maximum API and API Model Limit Reached!
+        </div>
+        <div class="warning-description">
+          This organization has reached the maximum number of APIs and API models allowed. You may
+          <span class="a-tag" style="margin-left: 0.3rem">create a new organization</span>
+          to continue adding new API components or
+          <span class="a-tag" style="margin-left: 0.3rem"
+            >remove existing APIs and API Models</span>
+          to make room for new additions.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="warning-right flex align-center"
+  *ngIf="organizationType == 'DEFAULT'"
+>
+  <div style="margin-top: 4rem">
+    <div class="upgrade" style="margin-top: -2rem">
+      <div
+        [ngClass]="{
+          'success-alert': statusOfTotalApi() === 'success',
+          'warning-alert': statusOfTotalApi() === 'warning',
+          'danger-alert': statusOfTotalApi() === 'danger'
+        }"
+      >
+        APIs : 0{{ currentApiCount }}/0{{ maximumApiCount }}
+      </div>
+    </div>
+    <div
+      class="upgrade"
+      style="margin-top: 1rem"
+    >
+      <div
+        [ngClass]="{
+          'success-alert': statusOfTotalApiModel() === 'success',
+          'warning-alert': statusOfTotalApiModel() === 'warning',
+          'danger-alert': statusOfTotalApiModel() === 'danger'
+        }"
+      >
+        API Models : 0{{ currentApiModelCount }}/0{{
+          maximumApiCount
+        }}
+      </div>
+    </div>
+  </div>
+  <xvui-btn (click)="openSubscriptionModel()" size="sm"
+    >UPGRADE NOW !</xvui-btn
+  >
+</div>
+
+<div
+  class="warning-right flex align-center"
+  *ngIf="organizationType != 'DEFAULT'"
+>
+  <div class="upgrade">
+    <div
+      [ngClass]="{
+        'success-alert': statusOfTotalApi() === 'success',
+        'warning-alert': statusOfTotalApi() === 'warning',
+        'danger-alert': statusOfTotalApi() === 'danger'
+      }"
+    >
+      APIs : {{ currentApiCount }}/{{ maximumApiCount }}
+    </div>
+  </div>
+  <div class="upgrade">
+    <div
+      [ngClass]="{
+        'success-alert': statusOfTotalApiModel() === 'success',
+        'warning-alert': statusOfTotalApiModel() === 'warning',
+        'danger-alert': statusOfTotalApiModel() === 'danger'
+      }"
+    >
+      API Models : {{ currentApiModelCount }}/{{
+        maximumApiModelCount
+      }}
+    </div>
+  </div>
+  <xvui-btn (click)="openSubscriptionModel()" size="sm"
+    >UPGRADE NOW !</xvui-btn
+  >
+</div>
+</div> -->

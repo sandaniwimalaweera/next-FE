@@ -1,0 +1,82 @@
+@if (term()) {
+<!-- Dont replace div with button as it will break to enter text with space inside the modal -->
+<button
+  class="flex flex-col bg-brightest rounded-lg w-full border border-normal relative h-[200px] shadow-sm group"
+  (click)="onCardClick()"
+>
+  <div class="p-3 flex flex-col h-full w-full">
+    <div class="flex justify-between items-start mb-5">
+      <div class="flex items-center gap-2 min-w-0 flex-1 pr-2">
+        <img src="assets/images/products/glossary/glossary-icon.svg" alt="glossary icon" />
+        <h3 class="font-13-weight-600-line-16 text-title truncate" [title]="term().termName">
+          {{ term().termName }}
+        </h3>
+      </div>
+      
+      @if (enableActionMenu()) {
+        <button class="flex-shrink-0" (click)="$event.stopPropagation()">
+          <xapi-glossary-action-dropdown
+            [isMenuVisibleWithHover]="true"
+            [glossaryTerm]="term()"
+            (actionSelected)="onActionSelected($event)"
+          ></xapi-glossary-action-dropdown>
+        </button>
+      }
+    </div>
+
+    <div class="text-left mb-3">
+      @if (term().definition) {
+        <p class="font-11-weight-500-line-16 text-gray-d line-clamp-3" [title]="term().definition">
+          {{ term().definition }}
+        </p>
+      }
+    </div>
+
+    @if (term().domainTags && term().domainTags!.length > 0) {
+        <div class="mb-auto">
+         <div class="flex items-center gap-1">
+           <span class="font-12-weight-600-line-16 text-gray-b">Tags:</span>
+           <div class="flex gap-1 items-center min-w-0 flex-1 overflow-hidden">
+             @for (domain of term().domainTags; track domain; let i = $index) {
+               @if (i < getVisibleDomainsCount()) {
+                 <span class="px-1 py-0.5 text-attention rounded-xsm font-12-weight-700-line-16 glossary-tag whitespace-nowrap">
+                   {{ domain }}
+                 </span>
+               }
+             }
+             @if (getRemainingDomainsCount() > 0) {
+               <span class="text-gray-b font-10-weight-400-line-16 ml-1">
+                 +{{ getRemainingDomainsCount() }}
+               </span>
+             }
+           </div>
+         </div>
+       </div>
+    }
+
+    <div class="flex items-center justify-between mt-auto pt-2 px-3 border-t border-dashed border-normal -mx-[0.75rem]">
+      <div class="text-gray-vb font-10-weight-400-line-16 text-left whitespace-nowrap">
+        @if (term().modifiedOn) {
+          Updated on {{ term().modifiedOn | date : "dd MMM, yyyy" }}
+        }
+      </div>
+      
+      <div class="flex items-center gap-1">
+        <span class="px-1 py-0.5 rounded-xsm font-11-weight-700-line-16 whitespace-nowrap" 
+              [style.background-color]="getStatusColor(term().glossaryStatus)"
+              [style.color]="getLabelColor(term().glossaryStatus)">
+          {{ getStatusLabel(term().glossaryStatus) }}
+        </span>
+
+        @if (term().modifiedBy?.avatar) {
+          <img [src]="term().modifiedBy.avatar" alt="user" class="w-5 h-5 rounded-full border" />
+        }
+      </div>
+    </div>
+  </div>
+</button>
+} @else {
+<div class="bg-brightest rounded-lg border border-normal p-4 text-center h-[200px] flex items-center justify-center">
+  <span class="text-gray-500">No glossary term data available</span>
+</div>
+}

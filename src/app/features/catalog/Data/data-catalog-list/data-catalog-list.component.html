@@ -1,0 +1,90 @@
+  <xapi-data-view [isSearch]="false" (selectedDisplayType)="getDisplayType($event)"></xapi-data-view>
+
+  <div xvuiAccordion type="multiple" class="mt-6">
+
+    <div class="mt-4">
+      <div class="flex items-center justify-between bg-whisper px-3 py-1 cursor-pointer" (click)="toggleSourceAccordion()">
+        <div class="font-14-weight-700-line-24 text-gray-vvb">Data sources
+          <span class="font-12-weight-500-line-24 text-gray-n">({{ totalSourceCount() }})</span>
+        </div>  
+        <div class="flex items-center gap-2">
+          @if(userOrganizationAssociation() === 'OWNER' || userOrganizationAssociation() === 'ADMIN') {
+            <button xvuiButton size="xsm" style="color: #FFF;" (click)="openCreateSource(); $event.stopPropagation()">Create Source</button>
+          }
+
+            <div class="w-6 h-6 rounded bg-white flex items-center justify-center">
+              <img src="assets\images\icons\arrow\arrow-down.svg"
+               [class.rotate-90]="!isSowSourceAccordionContent()" class="transition-transform duration-300">
+            </div>
+        </div>
+      </div>
+ 
+      <div class="py-3" [class.hidden]="!isSowSourceAccordionContent()">
+        <xapi-source-list [displayType]="displayType()" 
+                          [projectId]="projectId()" 
+                          [catalogId]="catalogId()" 
+                          [collectionId]="collectionId()" 
+                          [userOrganizationAssociation]="userOrganizationAssociation()"
+                          (totalSourcesCount)="onTotalSourcesCount($event)"></xapi-source-list>
+      </div>
+      
+    </div>
+    <!-- New accordion item for data models -->
+
+    <div class="mt-4">
+      <div class="flex items-center justify-between bg-whisper px-3 py-1 cursor-pointer" (click)="toggleDataModelAccordion()">
+        <div class="font-14-weight-700-line-24 text-gray-vvb">Data models
+          <span class="font-12-weight-500-line-24 text-gray-n">({{ totalDataModelCount() }})</span>
+        </div>
+        <div class="flex items-center gap-2">
+          @if(totalSourceCount() > 0) {
+            <button 
+              xvuiButton 
+              size="xsm" 
+              style="color: #FFF;" 
+              (click)="openCreateDataModel(); $event.stopPropagation()">
+              Create Data Model
+            </button>
+            }@else{
+              <button 
+              [xapiHoverOverlay]="hoverSchemaContent"
+              xvuiButton 
+              size="xsm" 
+              style="color: #FFF;" 
+              [disabled]="true"
+              (click)="openCreateDataModel(); $event.stopPropagation()">
+              Create Data Model
+            </button>
+            }
+
+            <div class="w-6 h-6 rounded bg-white flex items-center justify-center">
+              <img src="assets\images\icons\arrow\arrow-down.svg"
+               [class.rotate-90]="!isSowDataModelAccordionContent()" class="transition-transform duration-300">
+            </div>
+        </div>
+      </div>
+ 
+      <div class="py-3" [class.hidden]="!isSowDataModelAccordionContent()">
+        <xapi-data-model-list 
+        [displayType]="displayType()" 
+        [projectId]="projectId()"
+        [catalogId]="catalogId()"
+        [collectionId]="collectionId()"
+        (totalDataModelCount)="onTotalDataModelCount($event)"
+      ></xapi-data-model-list>
+      </div>
+      
+    </div>
+  </div>
+
+
+  <ng-template #hoverSchemaContent>
+    <div class="my-custom-tooltip">
+      <p>You need to have at least one source to create a data model.</p>
+      <div class="tooltip-arrow"></div>
+    </div>
+  </ng-template>
+
+
+
+

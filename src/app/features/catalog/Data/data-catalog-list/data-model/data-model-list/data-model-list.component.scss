@@ -1,0 +1,9 @@
+.dataModelIcon {
+    border-radius: 50%;
+    background: rgba(71, 157, 255, 0.12);
+
+    & > img {
+        filter: brightness(0) saturate(100%) invert(65%) sepia(53%) saturate(4551%) hue-rotate(189deg) brightness(100%) contrast(101%);
+    }
+}
+

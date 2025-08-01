@@ -1,0 +1,341 @@
+<div class="modal-content">
+  <div class="modal-header">
+    <div class="header-content">
+      <h2 class="main-heading">{{ modalTitle }}</h2>
+      <p class="sub-heading">{{ modalSubtitle }}</p>
+    </div>
+    <button xvuiIconButton class="cancel-button flex justify-center items-center !h-8 !w-8 flex-shrink-0" (click)="onCancel()">
+      <img src="assets/images/icons/actions/close.svg" alt="Close" />
+    </button>
+  </div>
+
+  <div class="modal-body pt-2">
+    <form [formGroup]="glossaryForm" (ngSubmit)="onSubmit()" [class.loading]="isLoading()" class="glossary-form">
+      
+      <div class="flex mb-4 gap-4">
+        <div class="relative w-full flex-1">
+          <input 
+            xvuiInput 
+            type="text" 
+            placeholder="Term name"
+            formControlName="termName"
+            [error]="!!getFieldError('termName')"
+          />
+          <label xvuiLabel for="termName">Term name<span class="is-mandatory-field">*</span>:</label>
+          @if (getFieldError('termName')) {
+            <div class="text-destructive font-11-weight-500-line-16">
+              {{ getFieldError('termName') }}
+            </div>
+          }
+        </div>
+
+        <div class="relative select-with-label-inside w-full flex-1">
+          <ng-select
+            #abbreviationSelect
+            formControlName="abbreviation"
+            [items]="abbreviationsList()"
+            [loading]="loadingAbbreviations()"
+            [loadingText]="'Loading abbreviations...'"
+            class="w-full custom-ng-select"
+            [clearable]="false"
+            [searchable]="false"
+            [searchFn]="abbreviationSearch"
+          >
+            <ng-template ng-header-tmp>
+              <input
+                #abbreviationInput
+                type="text"
+                class="search-input"
+                (input)="abbreviationSelect.filter(abbreviationInput.value)"
+                placeholder="search"
+              />
+              <span class="search-icon">
+                <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+              </span>
+              @if (abbreviationInput.value && !hasExactMatch(abbreviationInput.value)) {
+                <button 
+                  class="create-new-option" 
+                  (click)="createNewAbbreviation(abbreviationInput.value)"
+                  (keydown.enter)="createNewAbbreviation(abbreviationInput.value)"
+                  tabindex="0"
+                >
+                  (Create new abbreviation) "{{ abbreviationInput.value }}"
+                </button>
+              }
+            </ng-template>
+            <ng-template ng-option-tmp let-item="item">
+              <div class="option-item">{{ item }}</div>
+            </ng-template>
+          </ng-select>
+          <label class="inside-select-label" xvuiLabel for="abbreviation" [class.selected]="isAbbreviationSelected()">Abbreviation:</label>
+        </div>
+      </div>
+
+      <div class="relative w-full mb-4">
+        <textarea 
+          xvuiInput
+          formControlName="definition"
+          placeholder="Definition"
+          class="h-[80px]"
+        ></textarea>
+        <label xvuiLabel for="definition">Definition<span class="is-mandatory-field">*</span>:</label>
+      </div>
+
+      <div class="flex mb-4 gap-4">
+        <div class="relative w-full flex-1 select-with-label-inside">
+          <ng-select
+            #synonymsSelect
+            formControlName="synonyms"
+            [items]="synonymsList()"
+            [multiple]="true"
+            [loading]="loadingSynonyms()"
+            [loadingText]="'Loading synonyms...'"
+            [closeOnSelect]="false"
+            [clearSearchOnAdd]="true"
+            class="w-full custom-ng-select"
+            [searchable]="false"
+            [clearable]="false"
+            [searchFn]="synonymsSearch"
+          >
+            <ng-template ng-header-tmp>
+              <input
+                #synonymsInput
+                type="text"
+                class="search-input"
+                (input)="synonymsSelect.filter(synonymsInput.value)"
+                placeholder="search"
+              />
+              <span class="search-icon">
+                <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+              </span>
+              @if (synonymsInput.value && !hasSynonymMatch(synonymsInput.value)) {
+                <button 
+                  class="create-new-option" 
+                  (click)="createNewSynonym(synonymsInput.value)"
+                  (keydown.enter)="createNewSynonym(synonymsInput.value)"
+                  tabindex="0"
+                >
+                  (Create new synonym) "{{ synonymsInput.value }}"
+                </button>
+              }
+            </ng-template>
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              @if (items.length > 0) {
+                @if (items.length === 1) {
+                  <div class="option-item truncate max-w-[120px]">{{ items[0] }}</div>
+                }
+                @if (items.length > 1) {
+                  <div class="option-item truncate max-w-[80px]">{{ items[0] }}</div>
+                  <div class="option-item ml-1">+ {{ items.length - 1 }} more</div>
+                }
+              }
+            </ng-template>
+            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+              <div class="option-item flex items-center">
+                <input 
+                  type="checkbox" 
+                  [checked]="item$.selected"
+                  class="checkbox-input flex-shrink-0"
+                />
+                <span class="option-text truncate max-w-[200px]">{{ item }}</span>
+              </div>
+            </ng-template>
+          </ng-select>
+          <label xvuiLabel for="synonyms" class="inside-select-label" [class.selected]="isSynonymsSelected()">Synonyms / Acronyms:</label>
+        </div>
+
+        <div class="relative w-full flex-1 select-with-label-inside">
+          <ng-select
+            #relatedTermsSelect
+            formControlName="relatedTerms"
+            [items]="relatedTermsOptions()"
+            [multiple]="true"
+            [loading]="loadingRelatedTerms()"
+            [loadingText]="'Loading related terms...'"
+            [closeOnSelect]="false"
+            [clearSearchOnAdd]="true"
+            class="w-full custom-ng-select"
+            [searchable]="false"
+            [clearable]="false"
+            [searchFn]="relatedTermsSearch"
+            [notFoundText]="'No items found'"
+            bindValue="id"
+          >
+            <ng-template ng-header-tmp>
+              <input
+                #relatedTermsInput
+                type="text"
+                class="search-input"
+                (input)="relatedTermsSelect.filter(relatedTermsInput.value)"
+                placeholder="search"
+              />
+              <span class="search-icon">
+                <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+              </span>
+            </ng-template>
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              @if (items.length > 0) {
+                @if (items.length === 1) {
+                  <div class="option-item truncate max-w-[120px]">{{ items[0].name }}</div>
+                }
+                @if (items.length > 1) {
+                  <div class="option-item truncate max-w-[80px]">{{ items[0].name }}</div>
+                  <div class="option-item ml-1">+ {{ items.length - 1 }} more</div>
+                }
+              }
+            </ng-template>
+            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+              <div class="option-item flex items-center">
+                <input 
+                  type="checkbox" 
+                  [checked]="item$.selected"
+                  class="checkbox-input flex-shrink-0"
+                />
+                <span class="option-text truncate max-w-[200px]">{{ item.name }}</span>
+              </div>
+            </ng-template>
+          </ng-select>
+          <label xvuiLabel for="relatedTerms" class="inside-select-label" [class.selected]="isRelatedTermsSelected()">Related Terms:</label>
+        </div>
+      </div>
+
+      <div class="relative w-full mb-4 select-with-label-inside">
+        <ng-select
+          #tagsSelect
+          formControlName="domains"
+          [items]="tagsOptions()"
+          [multiple]="true"
+          [loading]="loadingTags()"
+          [loadingText]="'Loading tags...'"
+          [closeOnSelect]="false"
+          [clearSearchOnAdd]="true"
+          class="w-full custom-ng-select"
+          [searchable]="false"
+          [clearable]="false"
+          [searchFn]="tagsSearch"
+          [notFoundText]="'No items found'"
+          bindLabel="name"
+          bindValue="name"
+        >
+          <ng-template ng-header-tmp>
+            <input
+              #tagsInput
+              type="text"
+              class="search-input"
+              (input)="tagsSelect.filter(tagsInput.value)"
+              placeholder="search"
+            />
+            <span class="search-icon">
+              <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+            </span>
+            @if (tagsInput.value && !hasTagMatch(tagsInput.value)) {
+              <button 
+                class="create-new-option" 
+                (click)="createNewTag(tagsInput.value)"
+                (keydown.enter)="createNewTag(tagsInput.value)"
+                tabindex="0"
+              >
+                (Create new tag) "{{ tagsInput.value }}"
+              </button>
+            }
+          </ng-template>
+          <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+            @if (items.length > 0) {
+              @if (items.length === 1) {
+                <div class="option-item truncate max-w-[350px]">{{ items[0].name }}</div>
+              }
+              @if (items.length > 1) {
+                <div class="option-item truncate max-w-[300px]">{{ items[0].name }}</div>
+                <div class="option-item ml-1">+ {{ items.length - 1 }} more</div>
+              }
+            }
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+            <div class="option-item flex items-center">
+              <input 
+                type="checkbox" 
+                [checked]="item$.selected"
+                class="checkbox-input flex-shrink-0"
+              />
+              <span class="option-text truncate max-w-[400px]">{{ item.name }}</span>
+            </div>
+          </ng-template>
+        </ng-select>
+        <label xvuiLabel for="domains" class="inside-select-label" [class.selected]="isTagsSelected()">Tags:</label>
+      </div>
+
+      <div class="flex mb-6 gap-4">
+        <div class="relative w-full flex-1 select-with-label-inside">
+          <ng-select
+            formControlName="owner"
+            [items]="ownerOptions()"
+            bindLabel="userName"
+            bindValue="userId"
+            [loading]="loadingOwners()"
+            [loadingText]="'Loading owners...'"
+            [groupBy]="groupByFirstLetter"
+            class="w-full custom-ng-select"
+            [searchable]="false"
+            [clearable]="true"
+          >
+            <ng-template ng-optgroup-tmp let-item="item">
+              <span class="font-12-weight-600-line-16 text-gray-vb bg-whisper flex w-full p-2.5">{{ item.userName }}</span>
+            </ng-template>
+            <ng-template ng-option-tmp let-item="item">
+              <div class="flex items-center">
+                <img [src]="item.profilePicture || 'assets/images/users/default-user.png'" alt="Profile"
+                     class="w-5 h-5 rounded-full mr-2">
+                <div class="option-item">{{ item.userName }}</div>
+              </div>
+            </ng-template>
+            <ng-option *ngFor="let owner of ownerOptions()" [value]="owner.userId">
+              {{ owner.userName }}
+            </ng-option>
+          </ng-select>
+          <label for="owner" xvuiLabel class="inside-select-label" [class.selected]="glossaryForm.get('owner')?.value">Owner:</label>
+        </div>
+
+        <div class="relative w-full flex-1 select-with-label-inside">
+          <ng-select
+            formControlName="status"
+            [items]="statusOptions"
+            bindLabel="label"
+            bindValue="value"
+            class="w-full custom-ng-select"
+            [searchable]="false"
+            [clearable]="false"
+            [readonly]="true"
+          >
+            <ng-option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </ng-option>
+          </ng-select>
+          <label xvuiLabel for="status" class="inside-select-label" [class.selected]="glossaryForm.get('status')?.value">Status<span class="is-mandatory-field">*</span>:</label>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="modal-footer flex justify-between gap-6">
+    <button 
+      xvuiButton 
+      size="sm" 
+      variant="outline"
+      (click)="onCancel()"
+      [disabled]="isLoading()"
+      class="h-10 px-4 py-2 text-gray-n action-button"
+    >
+      Cancel
+    </button>
+    <button 
+      xvuiButton 
+      size="sm"
+      (click)="onSubmit()" 
+      [disabled]="isSubmitDisabled"
+      class="h-10 px-4 py-2 action-button"
+    >
+      {{ submitButtonText }}
+    </button>
+  </div>
+</div> 

@@ -1,0 +1,39 @@
+.technology-tooltip {
+    background-color: #4a4a4a; /* Dark gray background */
+    color: #ffffff; /* White text color */
+    padding: 8px 12px; /* Adjust padding as needed */
+    border-radius: 4px; /* Rounded corners */
+    font-size: 12px; /* Adjust font size as needed */
+    line-height: 1.4; /* Adjust line height */
+    max-width: 200px; /* Maximum width of the tooltip */
+    word-wrap: break-word; /* Break long words */
+  }
+  
+  .my-custom-tooltip {
+    background-color: #4a4a4a; /* Dark gray background */
+    color: #ffffff; /* White text color */
+    padding: 8px 12px; /* Adjust padding as needed */
+    border-radius: 4px; /* Rounded corners */
+    font-size: 12px; /* Adjust font size as needed */
+    line-height: 1.4; /* Adjust line height */
+    max-width: 200px; /* Maximum width of the tooltip */
+    word-wrap: break-word; /* Break long words */
+  }
+  
+  .tooltip-arrow {
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid #4a4a4a; /* Make sure this color matches your tooltip background */
+    position: absolute;
+    bottom: -8px; /* Adjust this value if needed */
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  .rotate-90 {
+    transform: rotate(-90deg);
+  }
+  
+  

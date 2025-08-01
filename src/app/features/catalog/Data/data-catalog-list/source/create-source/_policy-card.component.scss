@@ -1,0 +1,101 @@
+.policy-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  font-family: sans-serif; /* Or your preferred font */
+  max-width: 300px; /* Adjust as needed */
+  position: relative; /* Needed for positioning the absolute delete icon */
+  overflow: hidden; /* Ensures nothing spills out */
+
+  &:hover {
+    .delete-icon-container {
+      opacity: 1; /* Make delete icon visible on hover */
+    }
+  }
+}
+
+.indicator {
+  height: 8px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.indicator.orange {
+  background-color: #ff7043; /* Example orange color */
+}
+
+.indicator.green { /* Added for green indicator based on image */
+  background-color: #8bc34a; /* Example green color */
+}
+
+.indicator.blue { /* Added for blue indicator */
+  background-color: #2196f3; /* Example blue color */
+}
+
+.delete-icon-container {
+  position: absolute;
+  top: 8px; /* Adjust position from top */
+  right: 8px; /* Adjust position from right */
+  background-color: #f0f0f0; /* Light grey background for icon container */
+  border-radius: 4px;
+  padding: 4px; /* Padding around the icon */
+  cursor: pointer;
+  opacity: 0; /* Hidden by default */
+  transition: opacity 0.2s ease-in-out; /* Smooth transition */
+  z-index: 10; /* Ensure icon is above card content */
+}
+
+.delete-icon {
+  width: 16px; /* Adjust icon size */
+  height: 16px; /* Adjust icon size */
+}
+
+.file-upload-container {
+  margin-top: 16px; /* Adjust spacing as needed */
+  border: 2px dashed #e0e0e0; /* Dashed border */
+  border-radius: 8px; /* Rounded corners */
+  padding: 24px; /* Adjust padding as needed */
+  text-align: center; /* Center content horizontally */
+  cursor: pointer; /* Indicate it's clickable */
+  //background-color: #f9f9f9; /* Light background */
+
+  .file-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .upload-icon {
+      width: 40px; /* Adjust icon size */
+      height: 40px; /* Adjust icon size */
+      margin-bottom: 8px; /* Space below icon */
+      filter: grayscale(100%); /* Make icon grey */
+      opacity: 0.6; /* Reduce icon opacity */
+    }
+
+    p {
+      margin: 4px 0; /* Space between text lines */
+      color: #777; /* Grey text color */
+      font-size: 0.9em; /* Adjust font size */
+    }
+  }
+}
+
+.add-url-container {
+  margin-top: 16px; /* Add some space above the input */
+  /* Add other styles if needed, e.g., padding */
+}
+
+
+
+::ng-deep .nsm-dialog.nsm-centered .nsm-content{
+  padding: 0 !important;
+}
+
+::ng-deep .nsm-dialog.nsm-centered {
+  justify-content: center;
+  border-radius: 8px;
+ 
+}

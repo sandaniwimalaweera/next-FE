@@ -1,0 +1,101 @@
+<div class="space-y-6">
+
+  <xapi-link-source 
+    [organizationId]="organizationId()"
+    [projectId]="projectId()"
+    [catalogId]="catalogId()"
+    [collectionId]="collectionId()"
+    [dataModelId]="dataModelId()"
+    [relatedProjectId]="relatedProjectId()"
+  />
+  
+  <!-- Origin Section -->
+  <div class="bg-secondary p-3">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center">
+        <span class="px-2 bg-luxury text-white text-xs font-bold leading-6 rounded mr-3">Origin</span>
+      </div>
+      <button (click)="onAddOrigin()" xvuiButton
+      class="bg-primary h-7 rounded-xsm text-brightest !text-sm !font-semibold px-2 py-1.5">
+      <img src="assets/images/icons/common/PlusWhite.svg" alt="add" class="mr-2" />
+      Add
+    </button>
+    </div>
+    @if(origins.length > 0){
+    <div class="grid grid-cols-2 gap-3">
+      @for (origin of origins; track origin.id) {
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border">
+          <div class="flex items-center">
+            <img src="/assets/images/icons/component/Dashboard.svg" [alt]="origin.name" class="w-5 h-5 mr-3 text-gray-600" />
+            <span class="font-13-weight-600-line-16 text-gray-vb mr-3">{{origin.name}}</span>
+            <div class="flex gap-2">
+              @for (tag of origin.tags; track tag) {
+                <span class="px-2 py-0.5 bg-gray-600 text-white font-11-weight-700-line-16 rounded text-xs">
+                  {{tag}}
+                </span>
+              }
+            </div>
+          </div>
+          <button 
+            (click)="onRemoveItem('origin', origin.id)"
+            class="text-red-500 hover:text-red-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        }
+      </div>
+         }@else{
+       <div class="flex items-center p-3 bg-whisper border rounded-lg">
+         <img src="/assets/images/icons/common/info-gray.svg" alt="Info" class="w-5 h-5 mr-3" />
+         <span class="text-xs font-normal text-dullest">No origin available</span>
+       </div>
+     }
+  </div>
+
+  <!-- Destination Section -->
+  <div class="bg-secondary p-3">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center">
+        <span class="px-2 bg-destructive text-white text-xs font-bold leading-6 rounded mr-3">Destination</span>
+      </div>
+      <button (click)="onAddDestination()" xvuiButton
+      class="bg-primary h-7 rounded-xsm text-brightest !text-sm !font-semibold px-2 py-1.5">
+      <img src="assets/images/icons/common/PlusWhite.svg" alt="add" class="mr-2" />
+      Add
+    </button>
+    </div>
+    @if(destinations.length > 0){
+    <div class="grid grid-cols-2 gap-3">
+      @for (destination of destinations; track destination.id) {
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border">
+          <div class="flex items-center">
+            <img src="/assets/images/icons/component/Dashboard.svg" [alt]="destination.name" class="w-5 h-5 mr-3 text-gray-600" />
+            <span class="font-13-weight-600-line-16 text-gray-vb mr-3">{{destination.name}}</span>
+            <div class="flex gap-2">
+              @for (tag of destination.tags; track tag) {
+                <span class="px-2 py-0.5 bg-gray-600 text-white font-11-weight-700-line-16 rounded text-xs">
+                  {{tag}}
+                </span>
+              }
+            </div>
+          </div>
+          <button 
+            (click)="onRemoveItem('destination', destination.id)"
+            class="text-red-500 hover:text-red-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+         }@else{
+       <div class="flex items-center p-3 bg-whisper border rounded-lg">
+         <img src="/assets/images/icons/common/info-gray.svg" alt="Info" class="w-5 h-5 mr-3" />
+         <span class="text-xs font-normal text-dullest">No destination available</span>
+       </div>
+     }
+  </div>
+</div>

@@ -1,0 +1,120 @@
+<div class="w-[15.75rem] bg-white h-full border-r border-gray-200 flex flex-col" style="height: 100vh;">
+  <!-- Create Datasets Button -->
+  <div class="p-4 border-b border-gray-200">
+    <div class="flex items-center justify-end gap-2">
+      <xvui-dialog [dismissable]="false" (click)="$event.stopPropagation()">
+        <button xvuiDialogTrigger xvuiButton [variant]="'default'" [size]="'sm'" class="text-foreground flex items-center justify-center text-sm font-semibold">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Create Datasets
+        </button>
+        <xvui-dialog-content *xvuiDialogContent="let ctx">
+          <xapi-create-data-set 
+            [ctx]="ctx" 
+            [projectId]="projectId"
+            [catalogueId]="catalogId"
+            [collectionId]="collectionId"
+            [dataModelId]="dataModelId"
+            [isEditMode]="false"
+          />
+        </xvui-dialog-content>
+      </xvui-dialog>
+
+      <button xvuiButton [size]="'icon'" class="text-white w-8 h-8 flex items-center justify-center">
+        <img src="assets/images/icons/common/PlusWhite.svg" alt="add" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Content -->
+  <div class="flex-1 overflow-y-auto">
+    <!-- General Section -->
+    <div class="">
+      <div class="px-2 pt-3">
+        <h3 class="text-xxs font-medium text-gray-b uppercase mb-3">GENERAL</h3>
+      </div>
+      <div 
+        class="flex items-center px-3 py-2 cursor-pointer"
+        [class.bg-tertiary]="selectedItem === 'overview'"
+        [class.text-gray-vvb]="selectedItem === 'overview'"
+        [class.text-gray-vb]="selectedItem !== 'overview'"
+        (click)="onItemSelect('overview')"
+      >
+        <img src="assets/images/icons/common/Level-settings.svg" alt="overview" class="w-5 h-5 mr-3" />
+        <span class="text-sm font-medium">Model Overview</span>
+      </div>
+    </div>
+    <div class="border-b border-gray-200 my-2.5"></div>
+    <!-- Design Section -->
+    <div class="pl-2 pt-2.5 pb-3">
+      <h3 class="text-xxs font-medium text-gray-b uppercase mb-3">DESIGN</h3>
+      
+      <!-- Datasets Group -->
+      <div class="mb-2">
+        <div 
+          class="flex items-center py-1.5 cursor-pointer transition-colors duration-200 rounded-lg"
+          [class.bg-whisper]="selectedItem === 'datasets'"
+          [class.text-gray-900]="selectedItem === 'datasets'"
+          [class.text-gray-600]="selectedItem !== 'datasets'"
+          [class.hover:bg-gray-50]="selectedItem !== 'datasets'"
+          (click)="toggleDatasetsExpanded()"
+        >
+          <img src="assets/images/icons/common/arrow-gray.svg" alt="arrow" class="mr-2 transition-transform duration-200" [class.rotate-[-90deg]]="!isDatasetsExpanded"/>
+
+          <img src="assets/images/icons/common/Dataset.svg" alt="datasets" class="mr-2"/>
+          <span class="text-sm font-medium text-gray-vvb">Datasets</span>
+        </div>
+
+        <!-- Datasets Submenu -->
+        <div *ngIf="isDatasetsExpanded" class="ml-5 mt-1 space-y-1">
+          <!-- Dynamic Schema Groups -->
+          <div *ngFor="let schemaGroup of schemaGroups" class="mb-2">
+            <div 
+              class="flex items-center py-1 cursor-pointer transition-colors duration-200 text-gray-d text-xxs uppercase tracking-wider hover:text-gray-700"
+              (click)="toggleSchemaExpanded(schemaGroup.schemaName)"
+            >
+                <img src="assets/images/icons/common/arrow-gray.svg" alt="arrow" class="mr-2 transition-transform duration-200" [class.rotate-[-90deg]]="!schemaGroup.isExpanded"/>
+
+              <span>{{ schemaGroup.schemaName }}</span>
+            </div>
+            <div *ngIf="schemaGroup.isExpanded" class="ml-4 space-y-1">
+              <div 
+                *ngFor="let dataset of schemaGroup.datasets" 
+                class="flex items-center px-2 py-1.5 cursor-pointer transition-colors duration-200 rounded-lg hover:bg-gray-50 text-xs font-normal text-gray-vvb"
+                (click)="onDatasetClick()"
+              >
+                <img [src]="getDatasetIcon()" alt="dataset" class="w-4 h-4 mr-3" />
+                <span class="text-sm">{{ dataset.name }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Schema Assign -->
+          <div *ngIf="noSchemaDatasets.length > 0" class="mb-2">
+            <div 
+              class="flex items-center py-1 cursor-pointer transition-colors duration-200 text-gray-d text-xxs uppercase tracking-wider hover:text-gray-700"
+              (click)="toggleNoSchemaExpanded()"
+            >
+              <img src="assets/images/icons/common/arrow-gray.svg" alt="arrow" class="mr-2 transition-transform duration-200" [class.rotate-[-90deg]]="!isNoSchemaExpanded"/>
+
+              <span>No Schema Assign</span>
+            </div>
+            <div *ngIf="isNoSchemaExpanded" class="ml-4 space-y-1">
+                             <div 
+                 *ngFor="let dataset of noSchemaDatasets" 
+                 class="flex items-center px-2 py-1.5 cursor-pointer transition-colors duration-200 rounded-lg hover:bg-gray-50 text-xs font-normal text-gray-vvb"
+                 (click)="onDatasetClick()"
+               >
+                 <img [src]="getDatasetIcon()" alt="dataset" class="w-4 h-4 mr-3" />
+                 <span class="text-sm">{{ dataset.name }}</span>
+               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div (click)="onDatasetClick()">data set</div>
+  </div>
+</div>

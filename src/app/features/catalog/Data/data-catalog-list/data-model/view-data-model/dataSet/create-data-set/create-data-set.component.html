@@ -1,0 +1,183 @@
+<div style="width: 432px;">
+    <div class="flex flex-col">
+        <div class="leading-xl font-bold text-xl text-gray-vvb">{{ isEditMode ? 'Edit Dataset' : 'Create New Dataset' }}</div>
+        <div class="leading-lg font-medium text-base text-gray-n mt-2">Let's fill the necessary info first</div>
+    </div>
+
+    <form [formGroup]="createDataSetForm" action="">
+        <div class="flex gap-4 mt-6">
+            <div class="flex-1 relative">
+                <input 
+                    xvuiInput
+                    id="name"
+                    type="text" 
+                    formControlName="name" 
+                    placeholder="Dataset Name"
+                />
+                <label for="name" class="mandatory-label" xvuiLabel>Name</label>
+                <div *ngIf="isNameDuplicateChecking" class="absolute top-5 right-4 w-4 h-4">
+                    <img src="/assets/images/icons/actions/loading-icon.svg" alt="info" />
+                </div>
+                <div *ngIf="isNameDuplicate && createDataSetForm.get('name')?.touched" class="validation-error">Name should be unique</div>
+                <div *ngIf="createDataSetForm.get('name')?.hasError('required') && createDataSetForm.get('name')?.touched" class="validation-error">Name is required</div>
+                <div *ngIf="createDataSetForm.get('name')?.hasError('pattern') " class="validation-error">Special characters are not allowed.</div>
+            </div>
+
+            <div class="flex-1 relative">
+                <label for="dataSetType" 
+                    [class.top-2]="createDataSetForm.get('dataSetType')?.value"
+                    [class.top-5]="!createDataSetForm.get('dataSetType')?.value"
+                    class="absolute left-4 z-10 font-12-weight-500-line-16 text-gray-n mandatory-label">Type</label>
+                <ng-select class="ng-select-MD" 
+                    formControlName="dataSetType"
+                    [items]="dataSetTypes" 
+                    bindLabel="label" 
+                    bindValue="value"
+                    [clearable]="false"
+                    [readonly]="isEditMode">
+                </ng-select>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <xvui-text-area label="Description" formControlName="description"></xvui-text-area>
+        </div>
+
+        <div class="relative w-full mt-4 select-with-label-inside">
+            <ng-select
+                formControlName="schemaName"
+                [items]="schemaOptions"
+                bindLabel="userName"
+                bindValue="userId"
+                [loading]="isSchemaLoading"
+                [loadingText]="'Loading schemas...'"
+                [groupBy]="groupByFirstLetter"
+                class="w-full custom-ng-select"
+                [searchable]="false"
+                [clearable]="createDataSetForm.get('schemaName')?.value ? true : false"
+            >
+                <ng-template ng-optgroup-tmp let-item="item">
+                    <span class="font-12-weight-600-line-16 text-gray-vb bg-whisper flex w-full p-2.5">{{ item.userName }}</span>
+                </ng-template>
+
+                <ng-template ng-option-tmp let-item="item">
+                    <div class="flex items-center">
+                        <img [src]="item.profilePicture || 'assets/images/users/default-user.png'" alt="Profile"
+                            class="w-5 h-5 rounded-full mr-2">
+                        <div class="option-item">{{ item.userName }}</div>
+                    </div>
+                </ng-template>
+
+                <ng-option *ngFor="let owner of membersOptions" [value]="owner.userId">
+                    {{ owner.userName }}
+                </ng-option>
+            </ng-select>
+            <label for="schemaName" xvuiLabel class="inside-select-label" [class.selected]="createDataSetForm.get('schemaName')?.value">Schema name:</label>
+        </div>
+
+        <div class="relative w-full mt-4 select-with-label-inside">
+            <ng-select
+                #tagsSelect
+                formControlName="tags"
+                [items]="tagsOptions"
+                [multiple]="true"
+                [loading]="isTagsLoading"
+                [loadingText]="'Loading tags...'"
+                [closeOnSelect]="false"
+                [clearSearchOnAdd]="true"
+                class="w-full custom-ng-select"
+                [searchable]="false"
+                [clearable]="false"
+                [searchFn]="tagsSearch"
+                [notFoundText]="'No items found'"
+                bindLabel="name"
+                bindValue="name"
+            >
+                <ng-template ng-header-tmp>
+                    <input
+                        #tagsInput
+                        type="text"
+                        class="search-input"
+                        (input)="tagsSelect.filter(tagsInput.value)"
+                        placeholder="search"
+                    />
+                    <span class="search-icon">
+                        <img src="/assets/images/icons/common/Magnifier.svg" alt="Search" />
+                    </span>
+                    @if (tagsInput.value && !hasTagMatch(tagsInput.value)) {
+                        <button 
+                            class="create-new-option" 
+                            (click)="createNewTag(tagsInput.value)"
+                            (keydown.enter)="createNewTag(tagsInput.value)"
+                            tabindex="0"
+                        >
+                            (Create new tag) "{{ tagsInput.value }}"
+                        </button>
+                    }
+                </ng-template>
+
+                <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                    @if (items.length > 0) {
+                        @if (items.length === 1) {
+                            <div class="option-item truncate max-w-[350px]">{{ items[0].name }}</div>
+                        }
+                        @if (items.length > 1) {
+                            <div class="option-item truncate max-w-[300px]">{{ items[0].name }}</div>
+                            <div class="option-item ml-1">+ {{ items.length - 1 }} more</div>
+                        }
+                    }
+                </ng-template>
+
+                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                    <div class="option-item flex items-center">
+                    <input 
+                        type="checkbox" 
+                        [checked]="item$.selected"
+                        class="checkbox-input flex-shrink-0"
+                    />
+                    <span class="option-text truncate max-w-[400px]">{{ item.name }}</span>
+                    </div>
+                </ng-template>
+            </ng-select>
+            <label xvuiLabel for="domains" class="inside-select-label" [class.selected]="isTagsSelected()">Tags:</label>
+        </div>
+
+        
+        <div class="relative w-full mt-4 select-with-label-inside">
+            <ng-select
+                formControlName="assignee"
+                [items]="membersOptions"
+                bindLabel="userName"
+                bindValue="userId"
+                [loading]="isMembersLoading"
+                [loadingText]="'Loading members...'"
+                [groupBy]="groupByFirstLetter"
+                class="w-full custom-ng-select"
+                [searchable]="false"
+                [clearable]="createDataSetForm.get('assignee')?.value ? true : false"
+            >
+                <ng-template ng-optgroup-tmp let-item="item">
+                    <span class="font-12-weight-600-line-16 text-gray-vb bg-whisper flex w-full p-2.5">{{ item.userName }}</span>
+                </ng-template>
+
+                <ng-template ng-option-tmp let-item="item">
+                    <div class="flex items-center">
+                        <img [src]="item.profilePicture || 'assets/images/users/default-user.png'" alt="Profile"
+                            class="w-5 h-5 rounded-full mr-2">
+                        <div class="option-item">{{ item.userName }}</div>
+                    </div>
+                </ng-template>
+
+                <ng-option *ngFor="let owner of membersOptions" [value]="owner.userId">
+                    {{ owner.userName }}
+                </ng-option>
+            </ng-select>
+            <label for="owner" xvuiLabel class="inside-select-label" [class.selected]="createDataSetForm.get('assignee')?.value">Assignee:</label>
+        </div>
+
+        <div class="mt-8 flex gap-6">
+            <button xvuiButton variant="outline" class="w-full text-gray-n" (click)="ctx.close()">Cancel</button>
+            <button xvuiButton type="submit" class="w-full" (click)="onSubmit()" [disabled]="isDisabled()">{{isEditMode ? 'Update' : 'Create'}}</button>
+        </div>
+    </form>
+</div>

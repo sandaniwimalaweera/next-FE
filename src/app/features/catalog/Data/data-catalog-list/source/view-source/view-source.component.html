@@ -1,0 +1,222 @@
+<div class="p-6 bg-white rounded shadow">
+  @if (isLoading()) {
+    <div class="flex justify-center items-center min-h-[200px]">
+      <div class="loader"></div>
+    </div>
+  } @else {
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <div class="flex items-center gap-3">
+      <div class="font-bold text-xl text-gray-900">
+        {{sourceData()?.name}}
+      </div>
+      @if (sourceData()?.status === 'DRAFT') {
+        <span class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded">Draft</span>
+      }
+      @if (sourceData()?.status === 'Approved') {
+        <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded">Approved</span>
+      }
+      @if (sourceData()) {
+        <span class="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded">{{ getDataSourceTypeName(sourceData()?.connection.type || '') }}</span>
+      }
+    </div>
+    <div class="font-12-weight-600-line-20 text-gray-vvb flex items-center gap-1">
+      <img src="assets\images\products\compliance\Versions.svg" alt="version" class="w-4 h-4">
+      version {{sourceData()?.version}}
+    </div>
+  
+  </div>
+  <div class="text-gray-700 text-sm typogray">
+    <span #descRef [ngClass]="showFullDescription() ? '' : 'line-clamp-2'">
+      {{ sourceData()?.description }}
+    </span>
+    @if (showReadMore() && !showFullDescription()) {
+      <button
+        class="text-xs text-primary underline ml-2"
+        (click)="showFullDescription.set(true)">
+        Read more
+      </button>
+    }
+    @if (showFullDescription()) {
+      <button
+        class="text-xs text-primary underline ml-2"
+        (click)="showFullDescription.set(false)">
+        Show less
+      </button>
+    }
+  </div>
+  @if (sourceData()) {
+    <div class="flex gap-4 mt-6">
+      <div class="bg-gray-50 border border-gray-200 rounded p-4 flex-1 h-20">
+        <div class="text-xs text-gray-400 mb-1">Business owner:</div>
+        <div class="font-semibold text-gray-800 flex items-center gap-2">
+          @for (item of sourceData()?.businessOwners ?? []; track item) {
+            @if (getMemberDetails(item)?.resourceIdentifier?.profilePicture) {
+              <img [src]="getMemberDetails(item)?.resourceIdentifier?.profilePicture"
+                   [alt]="getMemberDetails(item)?.resourceIdentifier?.userName"
+                   class="w-6 h-6 rounded-full object-cover"
+                   [xapiHoverOverlay]="userNameTooltip"
+                   [xapiHoverOverlayContext]="{ name: getMemberDetails(item)?.resourceIdentifier?.userName }">
+            } @else {
+              <div class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">
+                {{ getMemberDetails(item)?.resourceIdentifier?.userName?.substring(0, 2)?.toUpperCase() }}
+              </div>
+            }
+          }
+        </div>
+      </div>
+      <div class="bg-gray-50 border border-gray-200 rounded p-4 flex-1 h-20">
+        <div class="text-xs text-gray-400 mb-1">Technical owner:</div>
+        <div class="font-semibold text-gray-800 flex items-center gap-2">
+          @for (item of sourceData()?.technicalOwners ?? []; track item) {
+            @if (getMemberDetails(item)?.resourceIdentifier?.profilePicture) {
+              <img [src]="getMemberDetails(item)?.resourceIdentifier?.profilePicture"
+                   [alt]="getMemberDetails(item)?.resourceIdentifier?.userName"
+                   class="w-6 h-6 rounded-full object-cover"
+                   [xapiHoverOverlay]="userNameTooltip"
+                   [xapiHoverOverlayContext]="{ name: getMemberDetails(item)?.resourceIdentifier?.userName }">
+            } @else {
+              <div class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">
+                {{ getMemberDetails(item)?.resourceIdentifier?.userName?.substring(0, 2)?.toUpperCase() }}
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+    <div class="mt-6">
+      <div class="text-xs text-gray-400 mb-1">Classification:</div>
+      @if ((sourceData()?.classifications?.length ?? 0) > 0) {
+        <div class="flex flex-wrap gap-2">
+          @for (item of sourceData()?.classifications ?? []; track item) {
+            <span class="bg-purple-100 text-purple-700 text-xs px-3 py-1 rounded">{{ item }}</span>
+          }
+        </div>
+      } @else {
+        <div class="text-sm text-gray-500">-</div>
+      }
+    </div>
+    <div class="mt-4">
+      <button class="bg-tertiary text-purple-700 px-4 py-2 rounded font-semibold w-full">
+        Connection Information
+      </button>
+    </div>
+    <div class="mt-4">
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <tbody>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">Connection Name</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.name || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">Technology</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.dbType || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">Connection Method</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.connectionMethod || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">URI/Host</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.host || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">API URL</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.apiUrl || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">PORT</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.port || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">Authentication</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.authenticationCredentials || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="py-1 pr-4 text-gray-500 font-medium w-1/4">Sync Mode</td>
+              <td class="py-1 text-gray-900 w-3/4">{{ sourceData()?.connection.config.schemaSyncMode || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button class="bg-tertiary text-purple-700 px-4 py-2 rounded font-semibold w-full">
+        Advanced Information
+      </button>
+    </div>
+
+    <div class="mt-6">
+      <div class="font-14-weight-700-line-24 text-gray-vvb">
+        Term And Condition
+      </div>
+      <xapi-html-viewer [htmlContent]="sourceData()?.termsAndConditions || '-'"></xapi-html-viewer>
+
+      <div class="mt-4">
+        
+      </div>
+    </div>
+
+  }
+  <!-- Add remaining data here -->
+  <div class="mt-4">
+    @for (file of sourceData()?.files; track file) {
+      <div class="flex items-center justify-between bg-gray-50 rounded px-4 py-2 mb-2">
+        <div class="flex items-center">
+          <img src="/assets/images/icons/fileType/pdf.png"
+               alt="File Icon"
+               class="w-6 h-6 ml-2.5">
+          <span class="text-gray-800 text-sm ml-1.5">{{ file.fileName }}</span>
+        </div>
+        <button
+          class="text-purple-500 hover:text-purple-700"
+          (click)="downloadFile(file)"
+          title="Download"
+        >
+          <img src="assets/images/icons/actions/download.svg" 
+               alt="Download"
+               class="w-4 h-4 file-delete-icon cursor-pointer">
+        </button>
+      </div>
+    }
+  </div>
+  <!-- Term URLs as link buttons -->
+  @if ((sourceData()?.termUrls?.length ?? 0) > 0) {
+    <div class="mt-2 flex flex-wrap gap-2">
+      @for (term of sourceData()?.termUrls ?? []; track term) {
+        <button
+          xvuiButton [variant]="'link'"
+          class="text-primary underline text-sm px-2 py-1 bg-transparent hover:text-purple-700 flex items-center gap-1"
+          type="button"
+          (click)="openUrl(term.url)"
+        >
+          <img src="assets\images\icons\common\unlink.svg" alt="link icon" class="w-4 h-4 mr-1" />
+          {{ term.name || term.url }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (sourceData()?.dataModels) {
+    <div class="font-14-weight-700-line-24 text-gray-vvb">Data Models</div>
+    @for (modelId of sourceData()?.dataModels; track modelId) {
+      @if (getDataModelDetails(modelId)) {
+        <div class="mt-4 bg-gray-50 border border-gray-200 rounded p-4">
+          <div class="font-semibold text-gray-800 mb-2">{{ getDataModelDetails(modelId)?.title }}</div>
+          <div class="text-sm text-gray-600">{{ getDataModelDetails(modelId)?.description }}</div>
+        </div>
+      }
+    }
+  } 
+  
+  }
+</div>
+
+<ng-template #userNameTooltip let-name="name">
+  <div class="my-custom-tooltip">
+    <span>{{ name }}</span>
+    <div class="tooltip-arrow"></div>
+  </div>
+</ng-template>
+

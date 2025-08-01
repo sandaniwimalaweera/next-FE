@@ -1,0 +1,117 @@
+<div class="p-6 bg-tertiary h-full">
+    <xapi-breadcrumb />
+    
+    <div class="flex items-center gap-2">
+        <img src="" alt="">
+        <div class="font-16-weight-700-line-24 text-title">All Datasets</div>
+    </div>
+
+    <!-- Search and Filter Section --> 
+    <div class="mt-8">
+        <xapi-data-set-filters
+            [projectId]="projectId"
+            [catalogueId]="catalogueId"
+            [collectionId]="collectionId"
+            [dataModelId]="dataModelId"
+            [displayType]="displayType"
+            (displayTypeChange)="onDisplayTypeToggle($event)"
+            (searchChange)="onSearchChange($event)"
+            (filtersChange)="onFiltersChange($event)"
+        />
+    </div>
+    <button xvuiButton (click)="openRelationModal()">relation</button>
+    @if (isLoadingDataSets) {
+        @if (displayType === DisplayTypeEnum.Grid) {
+          <xapi-card-shimmer 
+            [itemCount]="8" 
+            [columns]="4">
+          </xapi-card-shimmer>
+        } @else {
+          <xapi-table-shimmer 
+            [rowCount]="8">
+          </xapi-table-shimmer>
+        }
+    } 
+    @else {
+        <div class="mt-6">
+            <div class="flex items-center mb-2">
+                <h2 class="font-14-weight-700-line-24 text-title">
+                    All dataset
+                    <span class="font-12-weight-500-line-24 text-subTitle">
+                        ({{ totalRecords }})
+                    </span>
+                </h2>
+            </div>
+    
+            @if (totalRecords > 0) { 
+                <!-- @if (displayType() === DisplayTypeEnum.Grid) {
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @for (term of terms(); track term.id) {
+                        <xapi-glossary-card
+                        [term]="term"
+                        [enableActionMenu]="enableActionMenu()"
+                        (cardClick)="onTermClick($event)"
+                        (actionSelected)="onActionSelected($event)"
+                        />
+                    }
+                    </div>
+                }  -->
+                @if (displayType === DisplayTypeEnum.Table) {
+                    <xapi-data-set-table
+                        [dataSetList]="dataSetList"
+                        [hasPermissionToAction]="hasPermissionToAction"
+                        (onDataSetClick)="onDataSetClick($event)"
+                        (actionSelected)="onActionSelected($event)"
+                    />
+                } 
+            } 
+            @else {
+                <xapi-empty-response
+                    [isEmptyData]="true"
+                    [imageClass]="'h-[6.25rem] w-[8.75rem]'"
+                    [searchTxtLength]="searchOrFilterApplied() ? 1 : 0"
+                />
+            }
+        </div>
+    
+        @if (totalRecords > recordsPerPage) {
+            <div class="my-8">
+                <xapi-pagination
+                    [currentPage]="currentPage"
+                    [totalRecords]="totalRecords"
+                    [recordsPerPage]="recordsPerPage"
+                    (pageChange)="onPageChange($event)"
+                />
+            </div>
+        }
+    }
+</div>
+
+<xvui-dialog #editDataSet [dismissable]="false">
+    <xvui-dialog-content *xvuiDialogContent="let ctx">
+        <xapi-create-data-set 
+            [ctx]="ctx" 
+            [projectId]="projectId"
+            [catalogueId]="catalogueId"
+            [collectionId]="collectionId"
+            [dataModelId]="dataModelId"
+            [isEditMode]="true"
+            [dataSet]="selectedDataSet"
+        />
+    </xvui-dialog-content>
+</xvui-dialog>
+
+<ngx-smart-modal
+    #relationModal
+    identifier="relationModal"
+    customClass="nsm-centered"
+    [dismissable]="false"
+    [closable]="false"
+>
+    <xapi-view-relationship [popupModel]="relationModal" 
+                            [projectId]="projectId"
+                            [catalogueId]="catalogueId"
+                            [collectionId]="collectionId"
+                            [dataModelId]="dataModelId"
+                          ></xapi-view-relationship>
+    </ngx-smart-modal>

@@ -1,0 +1,19 @@
+<div class="flex justify-between p-2 accordian-btn">
+    <div class="p-1 font-13-weight-600-line-16 accordian-btn-text">
+        {{accordianText()}}
+    </div>
+    <div class="flex">
+<!--        <button xvuiButton [size]="'xsm'" class="text-brightest text-xl">+</button>-->
+        <button xvuiButton [variant]="'ghost'" class="ml-2" [size]="'xsm'" (click)="toggleContent()">
+            <img src="assets/images/icons/arrow/arrow-up.svg" alt="dropdown-icon"
+             [ngClass]="{'rotate-180': !isContentOpen()}" />
+        </button>
+    </div>
+</div>
+
+@if(isContentOpen()){
+ <ng-content></ng-content>
+}
+
+
+
